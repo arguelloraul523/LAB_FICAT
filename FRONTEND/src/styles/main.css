@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    Paleta SENA (verde + navy + blanco + gris suave).
    Se sobrescriben las variables CSS de Quasar (--q-*) y se
    añaden variables propias --sena-*.
@@ -65,12 +65,30 @@ body {
 }
 
 /* Sidebar navy: Quasar pone la clase del q-drawer en `.q-drawer__content`,
-   así que el estilo debe ser global (no scoped). */
-.q-drawer .drawer-sena {
+   pero queremos aplicar navy al propio drawer (el contenedor padre). */
+.q-drawer__content.drawer-sena {
   background: #0b2238;
   color: #fff;
   border-right: 1px solid rgba(20, 55, 89, 0.5);
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+/* Scroll del contenido del drawer cuando excede viewport */
+.q-drawer__content.drawer-sena .drawer-contenido {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+/* Scroll del contenedor principal del drawer */
+.drawer-contenido-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 /* Scrollbar fina */
@@ -145,7 +163,7 @@ body {
 }
 
 /* ============================================================
-   Impresi�n (ficha de "Mi cuenta"): oculta el marco de la app.
+   Impresión (ficha de "Mi cuenta"): oculta el marco de la app.
    ============================================================ */
 @media print {
   .q-header,

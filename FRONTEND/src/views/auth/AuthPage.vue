@@ -166,6 +166,21 @@
               />
             </div>
 
+            <q-select
+              v-model="reg.tipologia"
+              label="Clasificación / Tipología"
+              required
+              outlined
+              rounded
+              :options="tipologiasRegistro"
+              emit-value
+              map-options
+              lazy-rules
+              :rules="[reglaRequerido('La tipología')]"
+            >
+              <template #prepend><q-icon name="category" color="primary" /></template>
+            </q-select>
+
             <div class="section-title">
               <q-icon name="contact_phone" />
               <span>Datos de contacto</span>
@@ -333,6 +348,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/store/auth'
 import { useNotificar } from '@/composables/useNotificar'
+import * as perfilApi from '@/services/perfil.service'
 
 const { notificarError, validacionFallida } = useNotificar()
 const auth = useAuthStore()
@@ -343,6 +359,16 @@ const tab = ref(route.name === 'registro' ? 'registrar' : 'ingresar')
 const mostrarLogin = ref(false)
 const mostrarRegistro = ref(false)
 const esEmpresa = ref(false)
+const tipologiasRegistro = [
+  { label: 'Desplazados', value: 'Desplazados' },
+  { label: 'Comunidad SENA', value: 'Comunidad SENA' },
+  { label: 'Emprendedor', value: 'Emprendedor' },
+  { label: 'Víctimas del Conflicto', value: 'Víctimas del Conflicto' },
+  { label: 'Asociaciones', value: 'Asociaciones' },
+  { label: 'Cooperativas de Aprendices', value: 'Cooperativas de Aprendices' },
+  { label: 'Cooperativas', value: 'Cooperativas' },
+  { label: 'Persona natural', value: 'Persona natural' },
+]
 const tiposDocumento = [
   { label: 'Cédula de ciudadanía', value: 'CC' },
   { label: 'Tarjeta de identidad', value: 'TI' },
@@ -356,6 +382,7 @@ const reg = reactive({
   apellidos: '',
   tipoDocumento: 'CC',
   numeroDocumento: '',
+  tipologia: '',
   correo: '',
   telefono: '',
   razonSocial: '',
@@ -407,12 +434,29 @@ async function ingresar() {
 }
 
 async function registrar() {
+  const tipologiaSeleccionada = reg.tipologia
   const payload = Object.fromEntries(
-    Object.entries(reg).filter(([campo, valor]) => !['razonSocial', 'direccion', 'ciudad', 'departamento', 'cargo', 'personaContacto'].includes(campo) || String(valor).trim())
+    Object.entries(reg).filter(
+      ([campo, valor]) =>
+        campo !== 'tipologia' &&
+        (!['razonSocial', 'direccion', 'ciudad', 'departamento', 'cargo', 'personaContacto'].includes(campo) ||
+          String(valor).trim())
+    )
   )
 
   try {
     await auth.registrar(payload)
+    try {
+      const respuesta = await perfilApi.cargarTipologias()
+      const tipologia = (respuesta?.data || []).find(
+        (item) => item.nombre?.trim().toLowerCase() === tipologiaSeleccionada.trim().toLowerCase()
+      )
+      if (!tipologia?._id) throw new Error('La tipología seleccionada no está disponible')
+      await perfilApi.cambiarTipologia(tipologia._id)
+      await auth.cargarPerfil()
+    } catch (errorTipologia) {
+      notificarError(errorTipologia, 'La cuenta fue creada, pero debes confirmar tu tipología en Mi cuenta')
+    }
     router.push({ name: 'panel' })
   } catch (error) {
     notificarError(error, 'No se pudo registrar')

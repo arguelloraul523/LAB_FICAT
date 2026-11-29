@@ -551,6 +551,7 @@ Cada regla es obligatoria y tiene su RF/RNF. **Si una tarea contradice alguna, d
   (`MensajeAsistente`) y clave **solo** en `.env` (`IA_API_KEY`/`IA_URL`/`IA_MODELO`).
 
 ### Fase 9 — Panel / reportes / configuración / pruebas
+- [x] PRD de producto en `DOCUMENTACION/PRD.md` (2026-11-25): consolida requisitos del borrador, decisiones vigentes, criterios de aceptación y brechas sin cambiar código ni estados.
 - [x] CRUD de configuración (plantillas, IA, parámetros, tipologías).
 - [x] `BACKEND/API_TEST.http` con pruebas manuales base.
 - [x] Endpoints de reportes exportables (RF-30) (2026-10-09): `GET /api/reportes?desde&hasta&formato=json|csv|xlsx|pdf`

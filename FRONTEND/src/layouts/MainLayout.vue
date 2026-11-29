@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <q-layout view="hHh LpR fFf">
     <!-- ===== Barra superior (glass, mockup) ===== -->
     <q-header class="topbar">
@@ -69,53 +69,55 @@
 
     <!-- ===== Menú lateral (navy, mockup) ===== -->
     <q-drawer v-model="drawer" show-if-above :width="260" :breakpoint="1023" class="drawer-sena text-white">
-      <div class="column no-wrap full-height drawer-contenido">
-        <div class="marca row items-center no-wrap">
-          <div class="marca-logo"><q-icon name="biotech" size="24px" color="white" /></div>
-          <div class="column marca-texto">
-            <div class="row items-center no-wrap">
-              <span class="marca-sena">LABFICAT</span>
-              <span class="marca-pill">LIMS</span>
-            </div>
-            <span class="marca-sub">Laboratorio &amp; Ensayos</span>
-          </div>
-        </div>
-
-        <nav aria-label="Navegación principal" class="col q-mt-md">
-          <template v-for="g in grupos" :key="g.titulo">
-            <div class="grupo-titulo">{{ g.titulo }}</div>
-            <q-item
-              v-for="item in g.items"
-              :key="item.name"
-              clickable
-              exact
-              :to="{ name: item.name }"
-              active-class="nav-activo"
-              class="nav-item"
-            >
-              <q-item-section avatar class="nav-icono"><q-icon :name="item.icon" size="20px" /></q-item-section>
-              <q-item-section>{{ item.label }}</q-item-section>
-            </q-item>
-          </template>
-        </nav>
-
-        <div class="calidad-card">
-          <span class="calidad-icono"><q-icon name="verified" size="19px" /></span>
-          <div class="column calidad-texto">
-            <span class="calidad-titulo">ISO/IEC 17025:2017</span>
-            <span class="calidad-sub">Acreditado ONAC • 19-LAB</span>
-          </div>
-        </div>
-
-        <div class="tarjeta-usuario">
-          <div class="row items-center no-wrap q-gutter-x-sm tarjeta-fila">
-            <div class="avatar">{{ iniciales }}</div>
-            <div class="column tarjeta-datos">
-              <span class="usuario-nombre" :title="auth.nombres || 'Usuario'">{{ auth.nombres || 'Usuario' }}</span>
-              <span class="usuario-rol" :title="auth.rol === 'Administrador' ? 'Personal del laboratorio' : auth.rol">{{ auth.rol === 'Administrador' ? 'Personal del laboratorio' : auth.rol }}</span>
+      <div class="drawer-contenido-scroll">
+        <div class="drawer-contenido">
+          <div class="marca row items-center no-wrap">
+            <div class="marca-logo"><q-icon name="biotech" size="24px" color="white" /></div>
+            <div class="column marca-texto">
+              <div class="row items-center no-wrap">
+                <span class="marca-sena">LABFICAT</span>
+                <span class="marca-pill">LIMS</span>
+              </div>
+              <span class="marca-sub">Laboratorio & Ensayos</span>
             </div>
           </div>
-          <q-btn flat no-caps dense align="left" icon="logout" label="Cerrar sesión" class="btn-salir" @click="salir" />
+
+          <nav aria-label="Navegación principal" class="nav-principal">
+            <template v-for="g in grupos" :key="g.titulo">
+              <div class="grupo-titulo">{{ g.titulo }}</div>
+              <q-item
+                v-for="item in g.items"
+                :key="item.name"
+                clickable
+                exact
+                :to="{ name: item.name }"
+                active-class="nav-activo"
+                class="nav-item"
+              >
+                <q-item-section avatar class="nav-icono"><q-icon :name="item.icon" size="20px" /></q-item-section>
+                <q-item-section>{{ item.label }}</q-item-section>
+              </q-item>
+            </template>
+          </nav>
+
+          <div class="calidad-card">
+            <span class="calidad-icono"><q-icon name="verified" size="19px" /></span>
+            <div class="column calidad-texto">
+              <span class="calidad-titulo">ISO/IEC 17025:2017</span>
+              <span class="calidad-sub">Acreditado ONAC • 19-LAB</span>
+            </div>
+          </div>
+
+          <div class="tarjeta-usuario">
+            <div class="row items-center no-wrap q-gutter-x-sm tarjeta-fila">
+              <div class="avatar">{{ iniciales }}</div>
+              <div class="column tarjeta-datos">
+                <span class="usuario-nombre" :title="auth.nombres || 'Usuario'">{{ auth.nombres || 'Usuario' }}</span>
+                <span class="usuario-rol" :title="auth.rol === 'Administrador' ? 'Personal del laboratorio' : auth.rol">{{ auth.rol === 'Administrador' ? 'Personal del laboratorio' : auth.rol }}</span>
+              </div>
+            </div>
+            <q-btn flat no-caps dense align="left" icon="logout" label="Cerrar sesión" class="btn-salir" @click="salir" />
+          </div>
         </div>
       </div>
     </q-drawer>
@@ -127,6 +129,8 @@
         </div>
       </q-page>
     </q-page-container>
+    <!-- Chatbot del Cliente: menú completo con datos personales -->
+    <ChatbotWidget v-if="auth.rol === 'Cliente'" />
   </q-layout>
 </template>
 
@@ -137,6 +141,7 @@ import { useAuthStore } from '@/store/auth'
 import { useNotificacionesStore } from '@/store/notificaciones'
 import { useNotificar } from '@/composables/useNotificar'
 import { useConfirmar } from '@/composables/useConfirmar'
+import ChatbotWidget from '@/components/chatbot/ChatbotWidget.vue'
 
 const { notificarOk, notificarError, notificarInfo, validacionFallida } = useNotificar()
 const { confirmar, pedirTexto } = useConfirmar()
@@ -153,9 +158,9 @@ const GRUPOS = [
     titulo: 'Operación',
     items: [
       { name: 'panel', label: 'Inicio', icon: 'home', roles: ['Administrador', 'Cliente'] },
-      { name: 'dashboard', label: 'Dashboard', icon: 'space_dashboard', roles: ['Administrador'] },
+      { name: 'dashboard', label: 'Dashboard', icon: 'dashboard', roles: ['Administrador'] },
       { name: 'recepcion', label: 'Recepción', icon: 'inbox', roles: ['Administrador'] },
-      { name: 'muestras-admin', label: 'Muestras (gestión)', icon: 'biotech', roles: ['Administrador'] },
+      { name: 'muestras-admin', label: 'Muestras (gestión)', icon: 'assessment', roles: ['Administrador'] },
       { name: 'cola', label: 'Cola del día', icon: 'format_list_numbered', roles: ['Administrador'] },
       { name: 'solicitudes', label: 'Solicitudes', icon: 'description', roles: ['Administrador', 'Cliente'] },
       { name: 'cotizaciones', label: 'Cotizaciones', icon: 'request_quote', roles: ['Administrador', 'Cliente'] },
@@ -168,7 +173,7 @@ const GRUPOS = [
     items: [
       { name: 'usuarios', label: 'Usuarios', icon: 'group', roles: ['Administrador'] },
       { name: 'verificaciones', label: 'Verificación SENA', icon: 'verified', roles: ['Administrador'] },
-      { name: 'catalogo-admin', label: 'Catálogo y precios', icon: 'sell', roles: ['Administrador'] },
+      { name: 'catalogo-admin', label: 'Catálogo y precios', icon: 'inventory_2', roles: ['Administrador'] },
       { name: 'plantillas', label: 'Plantillas de correo', icon: 'mail', roles: ['Administrador'] },
     ],
   },
@@ -337,78 +342,83 @@ onMounted(cargarNotificaciones)
 
 /* ---------- Drawer navy (el fondo vive en styles/main.css porque Quasar
    aplica la clase al `.q-drawer__content`, fuera del scope de Vue) ---------- */
-.drawer-contenido { padding: 24px 16px 20px; gap: 16px; }
-.marca { gap: 14px; padding: 0 8px; }
-.marca-logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #39a900, #226d00);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 8px 20px -8px rgba(57, 169, 0, 0.6);
-  flex-shrink: 0;
-}
-.marca-texto { line-height: 1.15; min-width: 0; }
-.marca-sena { font-weight: 900; font-size: 18px; letter-spacing: -0.02em; color: #fff; }
-.marca-pill {
-  margin-left: 6px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(57, 169, 0, 0.2);
-  color: #6fdf43;
-  border: 1px solid rgba(57, 169, 0, 0.3);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-}
-.marca-sub { font-weight: 500; font-size: 11px; color: #94a3b8; }
+  .marca { gap: 14px; padding: 0 16px; }
+  .marca-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #39a900, #226d00);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px -8px rgba(57, 169, 0, 0.6);
+    flex-shrink: 0;
+  }
+  .marca-texto { line-height: 1.15; min-width: 0; }
+  .marca-sena { font-weight: 900; font-size: 18px; letter-spacing: -0.02em; color: #fff; }
+  .marca-pill {
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(57, 169, 0, 0.2);
+    color: #6fdf43;
+    border: 1px solid rgba(57, 169, 0, 0.3);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  .marca-sub { font-weight: 500; font-size: 11px; color: #94a3b8; }
 
-.grupo-titulo {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #9db2c0;
-  padding: 16px 12px 6px;
-}
-.nav-item {
-  position: relative;
-  min-height: 42px;
-  border-radius: 12px;
-  margin-bottom: 4px;
-  color: #cbd5e1;
-  font-size: 13px;
-  font-weight: 500;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-.nav-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
-.nav-icono { min-width: 36px; padding-right: 0; color: inherit; }
-.nav-activo {
-  background: linear-gradient(90deg, #39a900, #226d00);
-  color: #fff !important;
-  font-weight: 600;
-  box-shadow: 0 10px 24px -10px rgba(57, 169, 0, 0.8);
-}
-.nav-activo::before {
-  content: '';
-  position: absolute;
-  left: -16px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 6px;
-  height: 24px;
-  border-radius: 0 999px 999px 0;
-  background: #6fdf43;
-  box-shadow: 0 0 12px #6fdf43;
-}
+  .grupo-titulo {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #9db2c0;
+    padding: 16px 16px 6px;
+  }
+  .nav-principal {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    min-height: 0;
+    padding: 0 8px;
+  }
+  .nav-item {
+    position: relative;
+    min-height: 42px;
+    border-radius: 12px;
+    margin-bottom: 4px;
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .nav-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+  .nav-icono { min-width: 36px; padding-right: 0; color: inherit; }
+  .nav-activo {
+    background: linear-gradient(90deg, #39a900, #226d00);
+    color: #fff !important;
+    font-weight: 600;
+    box-shadow: 0 10px 24px -10px rgba(57, 169, 0, 0.8);
+  }
+  .nav-activo::before {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 24px;
+    border-radius: 0 999px 999px 0;
+    background: #6fdf43;
+    box-shadow: 0 0 12px #6fdf43;
+  }
 
 .calidad-card {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px;
+  padding: 14px 16px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -434,7 +444,7 @@ onMounted(cargarNotificaciones)
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
-  padding: 14px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;

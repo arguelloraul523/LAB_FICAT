@@ -1,8 +1,8 @@
-<script setup>
+﻿<script setup>
 /**
  * VISTA — /views/MiCuentaPage.vue
- * Pantalla "Mi cuenta": perfil, seguridad, preferencias, verificación SENA y
- * notificaciones. Todos los datos vienen de `services/perfil.service.js`.
+ * Pantalla "Mi cuenta": perfil y notificaciones.
+ * Todos los datos vienen de `services/perfil.service.js`.
  * Diseño: mockup "Glass Minimal" (misma paleta SENA).
  */
 import { computed, onMounted, reactive, ref } from 'vue'
@@ -12,8 +12,6 @@ import HeroPerfil from '@/components/Perfil/HeroPerfil.vue'
 import TarjetaMetrica from '@/components/Perfil/TarjetaMetrica.vue'
 import CampoPerfil from '@/components/Perfil/CampoPerfil.vue'
 import { formatoCOP, formatDate } from '@/utils/formato'
-// Reglas de Quasar: el navegador no valida nada (sin type=email/required).
-import { obligatorio, correo as reglaCorreo } from '@/utils/reglas'
 import * as perfilApi from '@/services/perfil.service'
 
 const auth = useAuthStore()
@@ -55,7 +53,11 @@ const sede = computed(() => {
   const partes = [user.value.ciudad, user.value.departamento].filter(Boolean)
   return partes.length ? partes.join(', ') : parametros.value.direccion || 'No registrada'
 })
-const roles = computed(() => user.value.roles || [])
+const tipologiaNombre = computed(() =>
+  typeof user.value.tipologia === 'object'
+    ? user.value.tipologia?.nombre
+    : tipologias.value.find((item) => item._id === user.value.tipologia)?.nombre
+)
 const noLeidas = computed(() => notificaciones.value.filter((n) => !n.leida).length)
 
 // ---------- Edición del perfil ----------
@@ -99,87 +101,12 @@ async function guardarPerfil() {
     if (!payload.tipologia) delete payload.tipologia
     await perfilApi.actualizarPerfil(payload)
     await auth.cargarPerfil()
-    tipologiaSel.value = edit.tipologia || ''
     notificarOk('Perfil actualizado')
     dialogoEditar.value = false
   } catch (e) {
     notificarError(e, 'No se pudo actualizar el perfil')
   } finally {
     guardandoEdit.value = false
-  }
-}
-
-// ---------- Seguridad ----------
-const seg = reactive({ contrasenaActual: '', contrasenaNueva: '', confirmarContrasena: '' })
-const guardandoSeg = ref(false)
-
-async function guardarContrasena() {
-  if (seg.contrasenaNueva !== seg.confirmarContrasena) {
-    notificarError('La nueva contraseña y su confirmación no coinciden')
-    return
-  }
-  guardandoSeg.value = true
-  try {
-    await perfilApi.cambiarContrasena({ ...seg })
-    notificarOk('Contraseña actualizada')
-    seg.contrasenaActual = ''
-    seg.contrasenaNueva = ''
-    seg.confirmarContrasena = ''
-  } catch (e) {
-    notificarError(e, 'No se pudo cambiar la contraseña')
-  } finally {
-    guardandoSeg.value = false
-  }
-}
-
-// ---------- Preferencias ----------
-const tipologiaSel = ref('')
-const guardandoPref = ref(false)
-
-async function guardarTipologia() {
-  guardandoPref.value = true
-  try {
-    await perfilApi.cambiarTipologia(tipologiaSel.value)
-    await auth.cargarPerfil()
-    notificarOk('Preferencia guardada')
-  } catch (e) {
-    notificarError(e, 'No se pudo guardar la tipología')
-  } finally {
-    guardandoPref.value = false
-  }
-}
-
-// ---------- Verificación SENA ----------
-const verif = reactive({
-  correoInstitucional: '',
-  numeroFicha: '',
-  numeroContratoCedula: '',
-  archivoSoporte: null,
-})
-const enviandoVerif = ref(false)
-
-async function enviarVerificacion() {
-  if (!verif.archivoSoporte) {
-    notificarError('Adjunta el soporte (PDF o imagen)')
-    return
-  }
-  enviandoVerif.value = true
-  try {
-    const fd = new FormData()
-    fd.append('correoInstitucional', verif.correoInstitucional)
-    fd.append('numeroFicha', verif.numeroFicha)
-    fd.append('numeroContratoCedula', verif.numeroContratoCedula)
-    fd.append('archivoSoporte', verif.archivoSoporte)
-    await perfilApi.enviarVerificacion(fd)
-    notificarOk('Solicitud de verificación enviada')
-    verif.correoInstitucional = ''
-    verif.numeroFicha = ''
-    verif.numeroContratoCedula = ''
-    verif.archivoSoporte = null
-  } catch (e) {
-    notificarError(e, 'No se pudo enviar la verificación')
-  } finally {
-    enviandoVerif.value = false
   }
 }
 
@@ -191,22 +118,6 @@ async function marcarLeida(n) {
     n.leida = true
   } catch (e) {
     notificarError(e, 'No se pudo marcar como leída')
-  }
-}
-
-// ---------- Multirrol ----------
-const cambiandoRol = ref(false)
-
-async function activarRol(rolId) {
-  cambiandoRol.value = true
-  try {
-    await perfilApi.cambiarRol(rolId)
-    await auth.cargarPerfil()
-    notificarOk('Rol activo actualizado')
-  } catch (e) {
-    notificarError(e, 'No se pudo cambiar el rol')
-  } finally {
-    cambiandoRol.value = false
   }
 }
 
@@ -233,8 +144,6 @@ onMounted(async () => {
       metricas.value = m
     }),
   ])
-  const t = user.value.tipologia
-  tipologiaSel.value = typeof t === 'object' && t ? t._id : t || ''
   cargando.value = false
 })
 </script>
@@ -267,9 +176,6 @@ onMounted(async () => {
         mobile-arrows
       >
         <q-tab name="perfil" icon="person" label="Perfil" />
-        <q-tab name="seguridad" icon="shield" label="Seguridad" />
-        <q-tab name="preferencias" icon="tune" label="Preferencias" />
-        <q-tab name="verificacion" icon="domain_verification" label="Verificación SENA" />
         <q-tab name="notificaciones" icon="notifications" label="Notificaciones">
           <q-badge v-if="noLeidas" color="negative" floating>{{ noLeidas }}</q-badge>
         </q-tab>
@@ -349,6 +255,13 @@ onMounted(async () => {
                 <CampoPerfil etiqueta="Documento de identidad" :valor="documento || 'No registrado'" icono="badge" :verificado="!!documento" />
                 <CampoPerfil etiqueta="Fecha de vinculación" :valor="user.createdAt ? formatDate(user.createdAt) : '—'" icono="calendar_today" :nota="user.createdAt ? 'Fecha de registro' : ''" />
                 <CampoPerfil etiqueta="Ciudad / Sede" :valor="sede" icono="pin_drop" ancho />
+                <CampoPerfil
+                  v-if="user.rol?.nombre === 'Cliente'"
+                  etiqueta="Clasificación / Tipología"
+                  :valor="tipologiaNombre || 'No registrada'"
+                  icono="category"
+                  ancho
+                />
                 <CampoPerfil v-if="user.razonSocial || parametros.nit" etiqueta="Razón social / NIT" :valor="[user.razonSocial, parametros.nit].filter(Boolean).join(' · ')" icono="business" ancho />
               </div>
 
@@ -368,84 +281,6 @@ onMounted(async () => {
                 <span class="banner-imparcialidad__estado">AUDITORÍA VIGENTE</span>
               </div>
             </section>
-
-            <!-- Gobernanza + Seguridad -->
-            <div class="columna-derecha">
-              <section class="panel-glass glass-card">
-                <div class="panel-head">
-                  <div class="panel-head__info">
-                    <span class="panel-head__icono panel-head__icono--navy"><q-icon name="admin_panel_settings" size="20px" /></span>
-                    <div>
-                      <h2 class="panel-titulo">Gobernanza y Privilegios</h2>
-                      <p class="panel-sub">Rol activo y roles disponibles</p>
-                    </div>
-                  </div>
-                  <q-icon name="shield" size="20px" class="text-grey-5" />
-                </div>
-
-                <div class="rol-activo">
-                  <div class="rol-activo__top">
-                    <span class="rol-activo__chip">ROL PRIMARIO ACTIVO</span>
-                    <span class="rol-activo__nivel">{{ esSena ? 'PRIORIDAD A1' : 'PRIORIDAD A2' }}</span>
-                  </div>
-                  <h3 class="rol-activo__nombre">{{ user.rol?.nombre || 'Sin rol' }}</h3>
-                  <div class="rol-activo__meta">
-                    <span class="badge-mini">
-                      <q-icon name="verified" size="13px" />
-                      {{ esSena ? 'Autorizado SENA' : (user.tipoUsuario || 'EXTERNO') }}
-                    </span>
-                    <span class="rol-activo__sesion">{{ auth.isAuthenticated ? 'Sesión activa' : 'Sin sesión' }}</span>
-                  </div>
-                </div>
-
-                <div v-if="roles.length > 1" class="roles-lista">
-                  <span class="roles-lista__titulo">Roles disponibles (multirrol)</span>
-                  <div
-                    v-for="r in roles"
-                    :key="r._id"
-                    class="rol-item"
-                    :class="{ 'rol-item--activo': String(user.rol?._id) === String(r._id) }"
-                  >
-                    <div class="rol-item__info">
-                      <span class="rol-item__icono"><q-icon name="school" size="17px" /></span>
-                      <span class="rol-item__nombre">{{ r.nombre }}</span>
-                    </div>
-                    <q-badge v-if="String(user.rol?._id) === String(r._id)" color="primary" label="Activo" />
-                    <q-btn
-                      v-else
-                      flat
-                      dense
-                      no-caps
-                      color="primary"
-                      label="Activar"
-                      :disable="cambiandoRol"
-                      @click="activarRol(r._id)"
-                    />
-                  </div>
-                </div>
-                <p v-else class="rol-unico">Tu cuenta tiene un único rol asignado.</p>
-              </section>
-
-              <section class="panel-glass glass-card seguridad-mini">
-                <div class="seguridad-mini__head">
-                  <div class="seguridad-mini__estado">
-                    <span class="sync-dot" />
-                    <span>Seguridad de la sesión</span>
-                  </div>
-                  <span class="mono-chip">JWT ACTIVO</span>
-                </div>
-                <p class="seguridad-mini__texto">
-                  La sesión usa un token firmado por el backend. Cambia tu contraseña cuando lo necesites.
-                </p>
-                <div class="seguridad-mini__pie">
-                  <span class="seguridad-mini__fecha">Token válido</span>
-                  <button type="button" class="link-verde" @click="tab = 'seguridad'">
-                    Gestionar contraseña
-                    <q-icon name="arrow_forward" size="14px" />
-                  </button>
-                </div>
-              </section>
-            </div>
           </div>
 
           <!-- Banner institucional -->
@@ -469,99 +304,6 @@ onMounted(async () => {
             </a>
           </div>
         </template>
-      </q-tab-panel>
-
-      <!-- ================= SEGURIDAD ================= -->
-      <q-tab-panel name="seguridad" class="q-pa-none">
-        <section class="panel-glass glass-card q-mt-md panel-estrecho">
-          <div class="panel-head">
-            <div class="panel-head__info">
-              <span class="panel-head__icono"><q-icon name="lock" size="20px" /></span>
-              <div>
-                <h2 class="panel-titulo">Seguridad de la sesión</h2>
-                <p class="panel-sub">Cambia tu contraseña cuando lo necesites</p>
-              </div>
-            </div>
-            <span class="chip-estado"><span class="punto-verde" /> JWT activo</span>
-          </div>
-
-          <q-form novalidate class="q-gutter-md q-mt-sm" @submit.prevent="guardarContrasena">
-            <q-input v-model="seg.contrasenaActual" type="password" label="Contraseña actual" outlined dense lazy-rules :rules="[(v) => !!v || 'Obligatoria']" />
-            <q-input v-model="seg.contrasenaNueva" type="password" label="Nueva contraseña" outlined dense lazy-rules :rules="[(v) => (v && v.length >= 6) || 'Mínimo 6 caracteres']" />
-            <q-input v-model="seg.confirmarContrasena" type="password" label="Confirmar nueva contraseña" outlined dense lazy-rules :rules="[(v) => !!v || 'Obligatoria']" />
-            <div class="row justify-end">
-              <q-btn type="submit" color="primary" no-caps unelevated icon="save" label="Actualizar contraseña" :loading="guardandoSeg" />
-            </div>
-          </q-form>
-
-          <p class="nota-pie">
-            La sesión usa un token JWT firmado por el backend. Si expira, el sistema te pedirá iniciar sesión de nuevo.
-          </p>
-        </section>
-      </q-tab-panel>
-
-      <!-- ================= PREFERENCIAS ================= -->
-      <q-tab-panel name="preferencias" class="q-pa-none">
-        <section class="panel-glass glass-card q-mt-md panel-estrecho">
-          <div class="panel-head">
-            <div class="panel-head__info">
-              <span class="panel-head__icono"><q-icon name="tune" size="20px" /></span>
-              <div>
-                <h2 class="panel-titulo">Preferencias</h2>
-                <p class="panel-sub">Tipología de cliente (RF-04)</p>
-              </div>
-            </div>
-          </div>
-
-          <q-select
-            v-model="tipologiaSel"
-            :options="tipologias"
-            option-label="nombre"
-            option-value="_id"
-            emit-value
-            map-options
-            label="Tipología"
-            outlined
-            dense
-            class="q-mt-sm"
-            :rules="[(v) => !!v || 'Selecciona una tipología']"
-          />
-          <div class="row justify-end q-mt-md">
-            <q-btn color="primary" no-caps unelevated icon="save" label="Guardar preferencia" :loading="guardandoPref" @click="guardarTipologia" />
-          </div>
-          <p class="nota-pie">La tipología permite clasificar tu perfil para las estadísticas del laboratorio.</p>
-        </section>
-      </q-tab-panel>
-
-      <!-- ================= VERIFICACIÓN SENA ================= -->
-      <q-tab-panel name="verificacion" class="q-pa-none">
-        <section class="panel-glass glass-card q-mt-md panel-estrecho">
-          <div class="panel-head">
-            <div class="panel-head__info">
-              <span class="panel-head__icono"><q-icon name="domain_verification" size="20px" /></span>
-              <div>
-                <h2 class="panel-titulo">Verificación SENA</h2>
-                <p class="panel-sub">Solo correos @sena.edu.co</p>
-              </div>
-            </div>
-          </div>
-
-          <div v-if="user.tipoUsuario === 'SENA'" class="estado-ok">
-            <q-icon name="verified" size="18px" /> Tu cuenta ya está verificada como SENA.
-          </div>
-
-          <q-form v-else novalidate class="q-gutter-md q-mt-sm" @submit.prevent="enviarVerificacion">
-            <q-input v-model="verif.correoInstitucional" type="text" inputmode="email" label="Correo institucional (@sena.edu.co)" outlined dense lazy-rules :rules="[obligatorio('Obligatorio'), reglaCorreo, (v) => String(v).trim().endsWith('@sena.edu.co') || 'Debe ser @sena.edu.co']" />
-            <div class="row q-col-gutter-md">
-              <q-input v-model="verif.numeroFicha" label="Número de ficha" outlined dense class="col-12 col-sm-6" />
-              <q-input v-model="verif.numeroContratoCedula" label="Contrato / Cédula" outlined dense class="col-12 col-sm-6" />
-            </div>
-            <q-file v-model="verif.archivoSoporte" label="Soporte (PDF o imagen)" outlined dense accept=".pdf,.jpg,.png" max-file-size="5242880" />
-            <div class="row justify-end">
-              <q-btn type="submit" color="primary" no-caps unelevated icon="send" label="Enviar solicitud" :loading="enviandoVerif" />
-            </div>
-          </q-form>
-        </section>
       </q-tab-panel>
 
       <!-- ================= NOTIFICACIONES ================= -->
@@ -745,20 +487,11 @@ onMounted(async () => {
   gap: 16px;
 }
 
-/* ---------- Layout 2 columnas ---------- */
+/* ---------- Layout 1 columna ---------- */
 .grid-perfil {
   display: grid;
-  grid-template-columns: 1.55fr 1fr;
+  grid-template-columns: 1fr;
   gap: 18px;
-  align-items: start;
-}
-.columna-derecha {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-@media (max-width: 1023px) {
-  .grid-perfil { grid-template-columns: 1fr; }
 }
 
 .panel-glass {
@@ -803,11 +536,6 @@ onMounted(async () => {
   color: #226d00;
   border: 1px solid rgba(57, 169, 0, 0.2);
   flex-shrink: 0;
-}
-.panel-head__icono--navy {
-  background: rgba(11, 34, 56, 0.05);
-  color: #0b2238;
-  border-color: rgba(11, 34, 56, 0.08);
 }
 .panel-titulo {
   margin: 0;
@@ -918,176 +646,6 @@ onMounted(async () => {
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* ---------- Gobernanza ---------- */
-.rol-activo {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  border-radius: 16px;
-  background: #fff;
-  border: 2px solid rgba(57, 169, 0, 0.9);
-  box-shadow: 0 10px 26px -20px rgba(57, 169, 0, 0.6);
-}
-.rol-activo__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.rol-activo__chip {
-  align-self: flex-start;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #eef9e8;
-  color: #226d00;
-  border: 1px solid rgba(57, 169, 0, 0.3);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-}
-.rol-activo__nivel {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  font-weight: 600;
-  color: #64748b;
-}
-.rol-activo__nombre {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 800;
-  color: #0b2238;
-}
-.rol-activo__meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.badge-mini {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #0b2238;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-}
-.rol-activo__sesion {
-  font-size: 11px;
-  color: #64748b;
-  font-family: 'JetBrains Mono', monospace;
-}
-
-.roles-lista {
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.roles-lista__titulo {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: #94a3b8;
-}
-.rol-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid #e2e8f0;
-}
-.rol-item--activo {
-  background: #eef9e8;
-  border-color: rgba(57, 169, 0, 0.35);
-}
-.rol-item__info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.rol-item__icono {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f1f5f9;
-  color: #475569;
-}
-.rol-item__nombre {
-  font-size: 13px;
-  font-weight: 700;
-  color: #334155;
-}
-.rol-unico {
-  margin: 14px 0 0;
-  font-size: 12px;
-  color: #64748b;
-}
-
-/* ---------- Seguridad mini ---------- */
-.seguridad-mini {
-  padding: 18px 20px;
-}
-.seguridad-mini__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.seguridad-mini__estado {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #0b2238;
-}
-.seguridad-mini__texto {
-  margin: 10px 0 12px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #64748b;
-}
-.seguridad-mini__pie {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 1px solid #f1f5f9;
-}
-.seguridad-mini__fecha {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: #94a3b8;
-}
-.link-verde {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  border: none;
-  background: none;
-  padding: 0;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  color: #39a900;
-  cursor: pointer;
-}
-.link-verde:hover { color: #226d00; text-decoration: underline; }
-
 /* ---------- Banner institucional ---------- */
 .banner-institucional {
   display: flex;
@@ -1192,8 +750,7 @@ onMounted(async () => {
 
 @media print {
   .subnav,
-  .banner-institucional,
-  .seguridad-mini {
+  .banner-institucional {
     display: none !important;
   }
 }
