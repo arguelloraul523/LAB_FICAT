@@ -24,6 +24,12 @@ const validarRegistro = [
     .bail()
     .custom((valor, { req }) => valor === req.body.contrasena)
     .withMessage('Las contraseñas no coinciden'),
+  // RF-04: tipología de cliente opcional en el registro (se puede completar
+  // después desde Mi cuenta). Si viene, debe ser un ObjectId válido.
+  body('tipologia')
+    .optional({ nullable: true, checkFalsy: true })
+    .isMongoId()
+    .withMessage('La tipología seleccionada no es válida'),
 ];
 
 // Validaciones para iniciar sesión

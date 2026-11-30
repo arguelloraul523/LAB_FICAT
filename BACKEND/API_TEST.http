@@ -42,9 +42,18 @@ Content-Type: application/json
   "contrasena": "Admin1234"
 }
 
+### 2b. Tipologías de cliente SIN token (listado público para el registro, RF-04)
+# Desde 2026-11-29 el GET es protegido con token OPCIONAL (protegerOpcional):
+# el formulario de registro público las carga antes de existir sesión.
+# Copia de aquí el "_id" que quieras usar en el registro con tipología.
+GET {{base}}/configuracion/tipologias
+
 ### 3. Registrar usuario
 # El servidor IGNORA "rol"/"tipoUsuario": todo registro nace Cliente/EXTERNO (RF-02, regla #12).
 # "confirmarContrasena" es obligatoria (RF-01) y debe coincidir con "contrasena".
+# "tipologia" (RF-04) es OPCIONAL: si se envía debe ser ObjectId de /configuracion/tipologias
+# (no ObjectId → 400 del validador; ObjectId inexistente → 400 del controlador).
+# Si se omite, el cliente la completa después en "Mi cuenta".
 POST {{base}}/auth/registro
 Content-Type: application/json
 
@@ -57,6 +66,40 @@ Content-Type: application/json
   "tipoDocumento": "CC",
   "numeroDocumento": "123456789",
   "telefono": "3001112233"
+}
+
+### 3b. Registrar usuario eligiendo tipología desde el inicio (RF-04)
+# Pega en "tipologia" un _id real del GET 2b. Sin tipología → mismo 201,
+# con tipología válida → 201 y el usuario ya nace clasificado (un solo paso).
+POST {{base}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombres": "Maria",
+  "apellidos": "Lopez",
+  "correo": "maria@correo.com",
+  "contrasena": "Clave123",
+  "confirmarContrasena": "Clave123",
+  "tipoDocumento": "CC",
+  "numeroDocumento": "987654321",
+  "telefono": "3004445566",
+  "tipologia": "pega_aqui_un_id_real_de_tipologias"
+}
+
+### 3c. Registro con tipología inválida (debe responder 400)
+POST {{base}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombres": "Pedro",
+  "apellidos": "Rios",
+  "correo": "pedro@correo.com",
+  "contrasena": "Clave123",
+  "confirmarContrasena": "Clave123",
+  "tipoDocumento": "CC",
+  "numeroDocumento": "555666777",
+  "telefono": "3007778899",
+  "tipologia": "no-es-un-objectid"
 }
 
 ### 4. Perfil del usuario autenticado

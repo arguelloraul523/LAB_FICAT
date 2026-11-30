@@ -1,49 +1,86 @@
 <template>
-  <div class="auth-fondo row items-center justify-center">
-    <q-card class="auth-card">
-      <q-card-section class="auth-header">
-        <q-btn
-          flat
-          dense
-          no-caps
-          icon="arrow_back"
-          label="Volver al inicio"
-          class="btn-volver"
-          @click="router.push({ name: 'inicio' })"
-        />
+  <div class="auth-fondo">
+    <aside ref="panelMarca" class="auth-marca">
+      <span v-for="n in 6" :key="`orb-${n}`" ref="orbes" class="auth-orb" :class="`orb-${n}`" aria-hidden="true" />
+      <span v-for="n in 3" :key="`aro-${n}`" ref="aros" class="auth-aro" :class="`aro-${n}`" aria-hidden="true" />
+      <span v-for="n in 12" :key="`particula-${n}`" ref="particulas" class="auth-particula" :class="`particula-${n}`" aria-hidden="true" />
 
-        <div class="auth-brand">
-          <div class="logo-circulo flex flex-center">
-            <svg viewBox="0 0 24 24" class="logo-svg" aria-hidden="true">
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
-          </div>
+      <div class="auth-marca-cristal">
+      <div class="auth-eyebrow auth-revelar">SENA · CENTRO AGROTURÍSTICO SAN GIL</div>
+
+      <div class="auth-brand auth-revelar">
+        <div class="logo-circulo flex flex-center">
+          <svg viewBox="0 0 24 24" class="logo-svg" aria-hidden="true">
+            <path ref="trazoLogo" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">LABFICAT</div>
+          <div class="brand-subtitle">Laboratorio de Caracterización Fisicoquímica de Alimentos</div>
+        </div>
+      </div>
+
+      <div class="auth-beneficios auth-revelar">
+        <div class="beneficio">
+          <q-icon name="description" class="beneficio-icono" />
           <div>
-            <div class="brand-title">LABFICAT</div>
-            <div class="brand-subtitle">Laboratorio de Caracterización Fisicoquímica de Alimentos</div>
+            <strong>Informes digitales</strong>
+            <span>Consulta y descarga tus resultados validados desde tu cuenta.</span>
           </div>
         </div>
-      </q-card-section>
+        <div class="beneficio">
+          <q-icon name="timeline" class="beneficio-icono" />
+          <div>
+            <strong>Trazabilidad completa</strong>
+            <span>Cada cambio queda en un registro auditable.</span>
+          </div>
+        </div>
+        <div class="beneficio">
+          <q-icon name="priority_high" class="beneficio-icono" />
+          <div>
+            <strong>Prioridad SENA</strong>
+            <span>Aprendices y funcionarios pasan primero la cola.</span>
+          </div>
+        </div>
+      </div>
+      </div>
 
-      <q-tabs
-        v-model="tab"
-        dense
-        class="auth-tabs"
-        indicator-color="primary"
-        active-color="primary"
-        align="justify"
-        no-caps
-      >
-        <q-tab name="ingresar" label="Ingresar" />
-        <q-tab name="registrar" label="Crear cuenta" />
-      </q-tabs>
-      <q-separator />
+    </aside>
 
-      <q-tab-panels v-model="tab" animated>
+    <main class="auth-lado-formulario">
+      <q-card class="auth-card">
+        <q-card-section class="auth-header">
+          <q-btn
+            flat
+            dense
+            no-caps
+            icon="arrow_back"
+            label="Volver al inicio"
+            class="btn-volver"
+            @click="router.push({ name: 'inicio' })"
+          />
+        </q-card-section>
+
+        <q-tabs
+          v-model="tab"
+          @update:model-value="cambiarTab"
+          dense
+          class="auth-tabs"
+          indicator-color="primary"
+          active-color="primary"
+          align="justify"
+          no-caps
+        >
+          <q-tab name="ingresar" label="Ingresar" />
+          <q-tab name="registrar" label="Crear cuenta" />
+        </q-tabs>
+        <q-separator />
+
+        <q-tab-panels v-model="tab" animated>
         <q-tab-panel name="ingresar" class="auth-panel">
           <div class="panel-heading">
-            <h1>Bienvenido de nuevo</h1>
-            <p>Ingresa para consultar tus solicitudes y resultados.</p>
+            <h1>Bienvenido</h1>
+            <p>Ingresa con tu correo y contraseña para continuar.</p>
           </div>
 
           <q-form novalidate @submit="ingresar" class="formulario" @validation-error="validacionFallida">
@@ -96,6 +133,11 @@
               unelevated
               rounded
             />
+
+            <div class="auth-cambio-panel">
+              ¿Aún no tienes cuenta?
+              <q-btn flat dense no-caps color="primary" label="Regístrate" @click="cambiarTab('registrar')" />
+            </div>
           </q-form>
         </q-tab-panel>
 
@@ -121,7 +163,6 @@
               <q-input
                 v-model.trim="reg.nombres"
                 label="Nombres"
-                required
                 outlined
                 rounded
                 class="col-12 col-sm-6"
@@ -131,7 +172,6 @@
               <q-input
                 v-model.trim="reg.apellidos"
                 label="Apellidos"
-                required
                 outlined
                 rounded
                 class="col-12 col-sm-6"
@@ -144,10 +184,9 @@
               <q-select
                 v-model="reg.tipoDocumento"
                 label="Tipo de documento"
-                required
                 outlined
                 rounded
-                class="col-12 col-sm-5"
+                class="col-12"
                 :options="tiposDocumento"
                 emit-value
                 map-options
@@ -156,30 +195,30 @@
               <q-input
                 v-model.trim="reg.numeroDocumento"
                 :label="esEmpresa ? 'NIT' : 'Número de documento'"
-                required
                 outlined
                 rounded
-                class="col-12 col-sm-7"
+                class="col-12"
                 inputmode="numeric"
                 lazy-rules
                 :rules="[reglaDocumento]"
               />
             </div>
 
+            <!-- RF-04: tipología opcional; si no se elige ahora, se completa en Mi cuenta. -->
             <q-select
               v-model="reg.tipologia"
               label="Clasificación / Tipología"
-              required
               outlined
               rounded
-              :options="tipologiasRegistro"
+              :options="tipologias"
+              option-label="nombre"
+              option-value="_id"
               emit-value
               map-options
-              lazy-rules
-              :rules="[reglaRequerido('La tipología')]"
-            >
-              <template #prepend><q-icon name="category" color="primary" /></template>
-            </q-select>
+              clearable
+              hint="Puedes completarla después en Mi cuenta"
+              persistent-hint
+            />
 
             <div class="section-title">
               <q-icon name="contact_phone" />
@@ -192,7 +231,6 @@
               inputmode="email"
               autocomplete="email"
                label="Correo electrónico"
-               required
               outlined
               rounded
               lazy-rules
@@ -211,7 +249,6 @@
               type="tel"
               autocomplete="tel"
                label="Teléfono o celular"
-               required
               outlined
               rounded
               lazy-rules
@@ -242,7 +279,6 @@
                   <q-input
                     v-model.trim="reg.razonSocial"
                     label="Razón social"
-                    required
                     outlined
                     rounded
                     dense
@@ -253,7 +289,6 @@
                     <q-input
                       v-model.trim="reg.personaContacto"
                       label="Persona de contacto"
-                      required
                       outlined
                       rounded
                       dense
@@ -289,7 +324,6 @@
               :type="mostrarRegistro ? 'text' : 'password'"
               autocomplete="new-password"
                label="Contraseña"
-               required
               hint="Mínimo 6 caracteres"
               outlined
               rounded
@@ -312,7 +346,6 @@
               :type="mostrarRegistro ? 'text' : 'password'"
               autocomplete="new-password"
                label="Confirmar contraseña"
-               required
               outlined
               rounded
               lazy-rules
@@ -336,16 +369,24 @@
               unelevated
               rounded
             />
+
+            <div class="auth-cambio-panel">
+              ¿Ya tienes cuenta?
+              <q-btn flat dense no-caps color="primary" label="Ingresa" @click="cambiarTab('ingresar')" />
+            </div>
           </q-form>
         </q-tab-panel>
       </q-tab-panels>
-    </q-card>
+      </q-card>
+    </main>
   </div>
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { animate, stagger } from 'animejs'
+import { createDrawable } from 'animejs/svg'
 import { useAuthStore } from '@/store/auth'
 import { useNotificar } from '@/composables/useNotificar'
 import * as perfilApi from '@/services/perfil.service'
@@ -356,19 +397,92 @@ const router = useRouter()
 const route = useRoute()
 
 const tab = ref(route.name === 'registro' ? 'registrar' : 'ingresar')
+
+function cambiarTab(nuevo) {
+  tab.value = nuevo
+  router.replace({ name: nuevo === 'registrar' ? 'registro' : 'login', query: route.query })
+}
+
+// Animación del panel de marca (anime.js v4).
+const panelMarca = ref(null)
+const orbes = ref([])
+const aros = ref([])
+const particulas = ref([])
+const trazoLogo = ref(null)
+const animaciones = []
+
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+  const bloques = panelMarca.value?.querySelectorAll('.auth-revelar') ?? []
+  if (bloques.length) {
+    animaciones.push(animate(bloques, {
+      opacity: [0, 1],
+      y: [18, 0],
+      duration: 750,
+      delay: stagger(130),
+      ease: 'outQuad',
+    }))
+  }
+
+  if (trazoLogo.value) {
+    animaciones.push(animate(createDrawable(trazoLogo.value), {
+      draw: ['0 0', '0 1'],
+      duration: 1300,
+      delay: 250,
+      ease: 'inOutQuad',
+    }))
+  }
+
+  animaciones.push(
+    animate(orbes.value, {
+      x: [-26, 24, 30, -18, -26],
+      y: [16, -24, 10, 26, 16],
+      scale: [0.9, 1.1, 1.02, 0.95, 0.9],
+      opacity: [0.4, 0.7, 0.5, 0.65, 0.4],
+      duration: 6800,
+      delay: stagger(480),
+      loop: true,
+      ease: 'inOutSine',
+    }),
+    animate(aros.value, {
+      scale: [0.45, 1, 0.45],
+      opacity: [0, 0.3, 0],
+      duration: 3400,
+      delay: stagger(1050),
+      loop: true,
+      ease: 'outQuad',
+    }),
+    animate(particulas.value, {
+      y: [0, -120, 0],
+      opacity: [0, 0.45, 0],
+      duration: 4600,
+      delay: stagger(260),
+      loop: true,
+      ease: 'linear',
+    })
+  )
+})
+
+onUnmounted(() => animaciones.forEach((animacion) => animacion.pause()))
+
+// Tipologías de cliente (RF-04): el listado es público (token opcional en el
+// backend) para que el registro pueda ofrecerlas. Si no carga, no se bloquea
+// el registro: la tipología se completa después desde Mi cuenta.
+const tipologias = ref([])
+
+onMounted(async () => {
+  try {
+    const respuesta = await perfilApi.cargarTipologias()
+    tipologias.value = respuesta?.data || []
+  } catch {
+    tipologias.value = []
+  }
+})
+
 const mostrarLogin = ref(false)
 const mostrarRegistro = ref(false)
 const esEmpresa = ref(false)
-const tipologiasRegistro = [
-  { label: 'Desplazados', value: 'Desplazados' },
-  { label: 'Comunidad SENA', value: 'Comunidad SENA' },
-  { label: 'Emprendedor', value: 'Emprendedor' },
-  { label: 'Víctimas del Conflicto', value: 'Víctimas del Conflicto' },
-  { label: 'Asociaciones', value: 'Asociaciones' },
-  { label: 'Cooperativas de Aprendices', value: 'Cooperativas de Aprendices' },
-  { label: 'Cooperativas', value: 'Cooperativas' },
-  { label: 'Persona natural', value: 'Persona natural' },
-]
 const tiposDocumento = [
   { label: 'Cédula de ciudadanía', value: 'CC' },
   { label: 'Tarjeta de identidad', value: 'TI' },
@@ -434,29 +548,12 @@ async function ingresar() {
 }
 
 async function registrar() {
-  const tipologiaSeleccionada = reg.tipologia
   const payload = Object.fromEntries(
-    Object.entries(reg).filter(
-      ([campo, valor]) =>
-        campo !== 'tipologia' &&
-        (!['razonSocial', 'direccion', 'ciudad', 'departamento', 'cargo', 'personaContacto'].includes(campo) ||
-          String(valor).trim())
-    )
+    Object.entries(reg).filter(([campo, valor]) => !['razonSocial', 'direccion', 'ciudad', 'departamento', 'cargo', 'personaContacto', 'tipologia'].includes(campo) || String(valor).trim())
   )
 
   try {
     await auth.registrar(payload)
-    try {
-      const respuesta = await perfilApi.cargarTipologias()
-      const tipologia = (respuesta?.data || []).find(
-        (item) => item.nombre?.trim().toLowerCase() === tipologiaSeleccionada.trim().toLowerCase()
-      )
-      if (!tipologia?._id) throw new Error('La tipología seleccionada no está disponible')
-      await perfilApi.cambiarTipologia(tipologia._id)
-      await auth.cargarPerfil()
-    } catch (errorTipologia) {
-      notificarError(errorTipologia, 'La cuenta fue creada, pero debes confirmar tu tipología en Mi cuenta')
-    }
     router.push({ name: 'panel' })
   } catch (error) {
     notificarError(error, 'No se pudo registrar')
@@ -466,11 +563,266 @@ async function registrar() {
 
 <style scoped>
 .auth-fondo {
+  display: flex;
+  align-items: flex-start;
   min-height: 100vh;
-  padding: 24px 16px;
+  background: #fff;
+}
+
+/* Panel de marca (referencia iniciosesion.jpg): navy + acentos verdes. */
+.auth-marca {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 45%;
+  height: 100vh;
+  overflow: hidden;
+  padding: 0;
+  color: #fff;
   background:
-    radial-gradient(circle at 10% 10%, rgba(255, 255, 255, 0.14), transparent 30%),
-    linear-gradient(135deg, #39a900 0%, #267d00 42%, #00324d 100%);
+    radial-gradient(circle at 12% 18%, rgba(57, 169, 0, 0.28), transparent 38%),
+    radial-gradient(circle at 100% 100%, rgba(57, 169, 0, 0.16), transparent 42%),
+    linear-gradient(160deg, #00324d 0%, #00324d 62%, #0a4d3c 100%);
+}
+
+/* El contenido queda por encima de las capas decorativas. */
+.auth-marca > *:not(.auth-orb):not(.auth-aro):not(.auth-particula):not(.auth-marca-cristal) {
+  position: relative;
+  z-index: 4;
+  text-shadow: 0 2px 12px rgba(0, 20, 32, 0.55);
+}
+
+.auth-marca-cristal {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 520px;
+  padding: clamp(24px, 3vw, 40px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(0, 20, 32, 0.25);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  text-shadow: 0 2px 14px rgba(0, 15, 25, 0.85), 0 1px 3px rgba(0, 15, 25, 0.7);
+}
+
+.auth-eyebrow,
+.auth-brand,
+.auth-beneficios {
+  width: 100%;
+  max-width: 520px;
+}
+
+.auth-revelar {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* Aurora animada en CSS; el resto de capas las mueve anime.js. */
+.auth-marca::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(142, 224, 0, 0.22), transparent 28%),
+    radial-gradient(circle at 80% 70%, rgba(57, 169, 0, 0.24), transparent 32%),
+    linear-gradient(120deg, transparent 20%, rgba(142, 224, 0, 0.16) 50%, transparent 80%);
+  background-size: 140% 140%, 150% 150%, 200% 200%;
+  animation: aurora 11s ease-in-out infinite;
+}
+
+@keyframes aurora {
+  0%, 100% { background-position: 0% 0%, 100% 100%, 0% 50%; }
+  50% { background-position: 100% 30%, 0% 60%, 100% 50%; }
+}
+
+.auth-orb {
+  position: absolute;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.6;
+  background: radial-gradient(circle at 35% 35%, rgba(163, 240, 0, 0.7), rgba(57, 169, 0, 0.28) 55%, transparent 75%);
+  box-shadow: 0 0 34px rgba(142, 224, 0, 0.28);
+  filter: blur(2px);
+}
+
+.orb-1 { width: 260px; height: 260px; top: 6%; right: 20px; }
+.orb-2 { width: 200px; height: 200px; bottom: 8%; left: 20px; }
+.orb-3 { width: 140px; height: 140px; top: 48%; right: 18%; }
+.orb-4 { width: 100px; height: 100px; top: 22%; left: 40%; }
+.orb-5 { width: 160px; height: 160px; bottom: 22%; right: 20px; }
+.orb-6 { width: 90px; height: 90px; top: 70%; left: 12%; }
+
+.auth-aro {
+  position: absolute;
+  z-index: 3;
+  border: 1px solid rgba(163, 240, 0, 0.4);
+  box-shadow: 0 0 14px rgba(142, 224, 0, 0.18);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.aro-1 { width: 300px; height: 300px; right: 30px; bottom: 40px; }
+.aro-2 { width: 220px; height: 220px; right: 70px; bottom: 80px; }
+.aro-3 { width: 140px; height: 140px; right: 110px; bottom: 120px; }
+
+.auth-particula {
+  position: absolute;
+  z-index: 3;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: #a3f000;
+  box-shadow: 0 0 10px rgba(163, 240, 0, 0.9);
+}
+
+.particula-1 { left: 12%; bottom: 6%; }
+.particula-2 { left: 24%; bottom: 24%; }
+.particula-3 { left: 38%; bottom: 4%; }
+.particula-4 { left: 52%; bottom: 32%; }
+.particula-5 { left: 66%; bottom: 12%; }
+.particula-6 { left: 78%; bottom: 28%; }
+.particula-7 { left: 88%; bottom: 6%; }
+.particula-8 { left: 8%; bottom: 46%; }
+.particula-9 { left: 33%; bottom: 54%; }
+.particula-10 { left: 58%; bottom: 48%; }
+.particula-11 { left: 92%; bottom: 50%; }
+.particula-12 { left: 46%; bottom: 66%; }
+
+.auth-marca::after {
+  content: '';
+  position: absolute;
+  right: -90px;
+  bottom: -110px;
+  width: 300px;
+  height: 300px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.auth-eyebrow {
+  margin-bottom: 26px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.auth-marca .auth-brand {
+  margin: 0 0 38px;
+  gap: 16px;
+}
+
+.auth-marca .logo-circulo {
+  width: 60px;
+  height: 60px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.auth-marca .logo-svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.auth-marca .brand-title {
+  color: #fff;
+  font-size: 32px;
+}
+
+.auth-marca .brand-subtitle {
+  max-width: 360px;
+  margin-top: 4px;
+  color: #fff;
+  font-size: 14px;
+}
+
+.auth-beneficios {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.beneficio {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 380px;
+}
+
+.beneficio-icono {
+  flex: 0 0 auto;
+  padding: 9px;
+  color: #8ee000;
+  background: rgba(57, 169, 0, 0.16);
+  border: 1px solid rgba(142, 224, 0, 0.24);
+  border-radius: 12px;
+  font-size: 20px;
+}
+
+.beneficio strong {
+  display: block;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.beneficio span {
+  display: block;
+  margin-top: 3px;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-marca::before {
+    animation: none;
+  }
+
+  .auth-revelar {
+    opacity: 1;
+    transform: none;
+  }
+
+  .auth-particula {
+    opacity: 0.25;
+  }
+}
+
+.auth-lado-formulario {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+}
+
+.auth-cambio-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #627d98;
+  font-size: 13px;
 }
 
 .auth-card {
@@ -660,8 +1012,36 @@ async function registrar() {
 
 @media (max-width: 599px) {
   .auth-fondo {
-    align-items: flex-start;
-    padding: 10px;
+    flex-direction: column;
+  }
+
+  .auth-marca {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 0;
+  }
+
+  .auth-marca-cristal {
+    padding: 20px 16px;
+    border-radius: 18px;
+  }
+
+  .auth-marca .auth-brand {
+    margin-bottom: 0;
+  }
+
+  .auth-eyebrow,
+  .auth-beneficios {
+    display: none;
+  }
+
+  .auth-marca .brand-title {
+    font-size: 24px;
+  }
+
+  .auth-lado-formulario {
+    padding: 16px 10px 24px;
   }
 
   .auth-card {

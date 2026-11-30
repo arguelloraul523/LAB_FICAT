@@ -36,6 +36,15 @@ const registrar = asyncHandler(async (req, res) => {
     return res.status(500).json({ ok: false, mensaje: 'Falta el rol Cliente. Ejecuta el seed.' });
   }
 
+  // RF-04: si el cliente eligió tipología en el registro, debe existir en el
+  // catálogo (el validador ya garantiza que sea un ObjectId válido).
+  if (tipologia) {
+    const tipologiaExiste = await TipologiaCliente.findById(tipologia);
+    if (!tipologiaExiste) {
+      return res.status(400).json({ ok: false, mensaje: 'La tipología seleccionada no existe' });
+    }
+  }
+
   const usuarioCreado = await Usuario.create({
     nombres,
     apellidos,

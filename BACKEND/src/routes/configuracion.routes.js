@@ -1,7 +1,7 @@
 import express from 'express';
 const router = express.Router();
 import { plantillas, opcionesIA, parametros, tipologias, alertas, auditoria } from '../controllers/configuracion.controller.js';
-import { proteger, autorizar } from '../middlewares/auth.middleware.js';
+import { proteger, protegerOpcional, autorizar } from '../middlewares/auth.middleware.js';
 import {
   validarPlantilla,
   validarOpcionIA,
@@ -38,7 +38,10 @@ router.put('/parametros/:id', proteger, autorizar('Administrador'), validarParam
 router.delete('/parametros/:id', proteger, autorizar('Administrador'), parametros.eliminar);
 
 // --- Tipologías de cliente ---
-router.get('/tipologias', proteger, tipologias.listar);
+// El listado es público (con token opcional): el formulario de registro público
+// necesita cargarlas para que el cliente elija su tipología (RF-04). Es solo
+// lectura de nombres de catálogo; escritura sigue en Administrador.
+router.get('/tipologias', protegerOpcional, tipologias.listar);
 router.get('/tipologias/:id', proteger, tipologias.obtener);
 router.post('/tipologias', proteger, autorizar('Administrador'), validarTipologia, validarCampos, tipologias.crear);
 router.put('/tipologias/:id', proteger, autorizar('Administrador'), validarTipologia, validarCampos, tipologias.actualizar);
