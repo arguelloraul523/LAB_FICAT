@@ -1,8 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": [
-    "opencode-mem@latest"
-  ],
+  "plugins": [],
   "instructions": [
     "DOCUMENTACION/MEMORIA_PROYECTO.md"
   ]
