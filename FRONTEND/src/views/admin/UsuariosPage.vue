@@ -24,6 +24,11 @@
               <q-input v-model="form.nombres" label="Nombres" outlined dense class="col-6" lazy-rules :rules="[val => !!val || 'Obligatorio']" />
               <q-input v-model="form.apellidos" label="Apellidos" outlined dense class="col-6" lazy-rules :rules="[val => !!val || 'Obligatorio']" />
             </div>
+            <div class="row q-col-gutter-md">
+              <q-select v-model="form.tipoDocumento" label="Tipo de documento" outlined dense class="col-6" :options="tiposDocumento" lazy-rules :rules="[val => !!val || 'Obligatorio']" />
+              <q-input v-model="form.numeroDocumento" label="Número de documento" outlined dense class="col-6" lazy-rules :rules="[val => !!val || 'Obligatorio']" />
+            </div>
+            <q-input v-model="form.telefono" type="text" inputmode="tel" label="Teléfono" outlined dense lazy-rules :rules="[val => !!val || 'Obligatorio']" />
             <q-input v-model="form.correo" type="text" inputmode="email" label="Correo" outlined dense lazy-rules :rules="[obligatorio('Obligatorio'), reglaCorreo]" />
             <q-select v-model="form.rol" label="Rol" outlined dense :options="roles" option-label="nombre" option-value="_id" emit-value map-options lazy-rules :rules="[val => !!val || 'Obligatorio']" />
             <q-select v-model="form.tipoUsuario" label="Tipo de usuario" outlined dense :options="['EXTERNO', 'SENA']" lazy-rules :rules="[val => !!val || 'Obligatorio']" />
@@ -56,6 +61,8 @@ const cargando = ref(false)
 const guardando = ref(false)
 const dialogo = ref(false)
 
+const tiposDocumento = ['CC', 'TI', 'CE', 'NIT']
+
 const columnas = [
   { name: 'nombres', label: 'Nombre', field: (r) => `${r.nombres} ${r.apellidos}`, align: 'left' },
   { name: 'correo', label: 'Correo', field: 'correo', align: 'left' },
@@ -63,7 +70,7 @@ const columnas = [
   { name: 'activo', label: 'Estado', field: 'activo', align: 'left' },
 ]
 
-const form = reactive({ nombres: '', apellidos: '', correo: '', rol: null, tipoUsuario: 'EXTERNO', contrasena: '' })
+const form = reactive({ nombres: '', apellidos: '', tipoDocumento: 'CC', numeroDocumento: '', telefono: '', correo: '', rol: null, tipoUsuario: 'EXTERNO', contrasena: '' })
 
 async function cargar() {
   cargando.value = true
@@ -79,7 +86,7 @@ async function cargar() {
 }
 
 function abrir() {
-  Object.assign(form, { nombres: '', apellidos: '', correo: '', rol: null, tipoUsuario: 'EXTERNO', contrasena: '' })
+  Object.assign(form, { nombres: '', apellidos: '', tipoDocumento: 'CC', numeroDocumento: '', telefono: '', correo: '', rol: null, tipoUsuario: 'EXTERNO', contrasena: '' })
   dialogo.value = true
 }
 

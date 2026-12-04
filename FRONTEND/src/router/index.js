@@ -35,6 +35,7 @@ const routes = [
       { path: 'cotizaciones', name: 'cotizaciones', component: () => import('@/views/cliente/CotizacionesPage.vue'), meta: { roles: ['Administrador', 'Cliente'], titulo: 'Cotizaciones' } },
       { path: 'pagos', name: 'pagos', component: () => import('@/views/cliente/MisPagosPage.vue'), meta: { roles: ['Cliente'], titulo: 'Mis pagos' } },
       { path: 'muestras', name: 'muestras', component: () => import('@/views/cliente/MisMuestrasPage.vue'), meta: { roles: ['Cliente'], titulo: 'Mis muestras' } },
+      { path: 'inconformidades', name: 'inconformidades', component: () => import('@/views/cliente/InconformidadesPage.vue'), meta: { roles: ['Administrador', 'Cliente'], titulo: 'PQR' } },
       { path: 'recepcion', name: 'recepcion', component: () => import('@/views/recepcion/RecepcionPage.vue'), meta: { roles: ['Administrador'], titulo: 'Recepción' } },
       { path: 'cola', name: 'cola', component: () => import('@/views/cola/ColaPage.vue'), meta: { roles: ['Administrador'], titulo: 'Cola del día' } },
       { path: 'dashboard', name: 'dashboard', component: () => import('@/views/admin/DashboardPage.vue'), meta: { roles: ['Administrador'], titulo: 'Dashboard' } },

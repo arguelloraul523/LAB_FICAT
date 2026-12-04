@@ -127,10 +127,12 @@ const crearCotizacion = asyncHandler(async (req, res) => {
 
   // Solo se puede cotizar una solicitud en estado inicial (409 en caso contrario).
   if (!transicionValida('solicitud', solicitud.estado, 'Cotizada')) {
-    return res.status(409).json({
-      ok: false,
-      mensaje: `Transición inválida de "estado": ${solicitud.estado} → Cotizada`,
-    });
+    // Mensaje claro para el caso más común: reintentar cotizar lo ya cotizado.
+    const mensaje =
+      solicitud.estado === 'Cotizada'
+        ? 'Esta solicitud ya tiene una cotización generada (estado: Cotizada). Revísala en la lista de cotizaciones.'
+        : `Transición inválida de "estado": ${solicitud.estado} → Cotizada`;
+    return res.status(409).json({ ok: false, mensaje });
   }
 
   const numeroCotizacion = await codigoCotizacion();

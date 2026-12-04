@@ -1101,7 +1101,8 @@ GET {{base}}/reportes/dashboard
 Authorization: Bearer {{token_admin}}
 
 ### 71. Reporte por rango JSON (RF-30, solo Administrador)
-# volumenMuestras, rechazadas, porcentajeRechazadas, facturadoExternos, exoneradoSena.
+# volumenMuestras, muestrasFinalizadas, rechazadas, porcentajeRechazadas,
+# facturadoExternos, exoneradoSena y recaudo.
 GET {{base}}/reportes?desde=2026-01-01&hasta=2026-12-31
 Authorization: Bearer {{token_admin}}
 
@@ -1242,5 +1243,23 @@ Content-Type: application/json
 {
   "asunto": "asunto manipulado"
 }
+
+### 83. PQR: crear una PQR (Cliente) (RF-31)
+# La pantalla "PQR" del panel permite al Cliente crear y listar las propias,
+# y al Administrador listar todas, gestionar el estado (caso 65) y eliminar.
+# El soporte (archivo) es opcional; el body se envía como JSON.
+POST {{base}}/inconformidades
+Authorization: Bearer {{token_cliente}}
+Content-Type: application/json
+
+{
+  "tipo": "Queja",
+  "categoria": "Atención",
+  "descripcion": "El informe tardó más de lo indicado"
+}
+
+### 83b. PQR: listar las propias (Cliente) / todas (Administrador)
+GET {{base}}/inconformidades
+Authorization: Bearer {{token_cliente}}
 
 

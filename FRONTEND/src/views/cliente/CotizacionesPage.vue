@@ -143,6 +143,7 @@ const formNueva = reactive({ solicitud: null, cantidad: 1 })
 
 const columnas = [
   { name: 'numeroCotizacion', label: 'Número', field: 'numeroCotizacion', align: 'left' },
+  { name: 'solicitud', label: 'Solicitud', field: (r) => r.solicitud?.codigoPresolicitud || '—', align: 'left' },
   { name: 'valorTotal', label: 'Valor', field: 'valorTotal', align: 'left' },
   { name: 'estado', label: 'Estado', field: 'estado', align: 'left' },
   { name: 'acciones', label: 'Acciones', field: '', align: 'left' },
