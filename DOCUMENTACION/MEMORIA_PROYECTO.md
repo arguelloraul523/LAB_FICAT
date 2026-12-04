@@ -384,6 +384,8 @@ Cada regla es obligatoria y tiene su RF/RNF. **Si una tarea contradice alguna, d
 | 2026-11-29 | **Tipología de cliente (RF-04) de vuelta en el registro, opcional con aviso** (reemplaza la parte de "tipología fuera del registro" del ADR anterior): `GET /api/configuracion/tipologias` pasa de `proteger` a **`protegerOpcional`** — listado de solo lectura sin sesión, necesario porque el formulario de registro aún no tiene token (escrituras siguen `Administrador`) —; `validarRegistro` acepta `tipologia` **opcional** con `isMongoId` (no-ObjectId → 400) y `registrar` verifica que exista en el catálogo (`TipologiaCliente.findById` → **400** "La tipología seleccionada no existe"). `AuthPage.vue` añade el select "Clasificación / Tipología" cargado desde la API en `onMounted` con hint *"Puedes completarla después en Mi cuenta"*; `reg.tipologia` viaja en el payload del registro (un solo paso, sin la llamada extra `PUT /auth/tipologia` del diseño viejo) y se excluye del filtro de campos vacíos. Verificado: 17/17 en `npm test`, 5/5 ad-hoc con `mongodb-memory-server` (sin tipología → 201; válida → 201 y guardada; no-ObjectId → 400; inexistente → 400; listado sin token → 200) y prueba real en navegador (11 opciones cargadas, el body del registro trae `tipologia`) | El usuario preguntó por qué la tipología no se llenaba desde el inicio; el backend ya la aceptaba en `registrar`, solo faltaba que el formulario público pudiera listar las opciones | Hacerla obligatoria en la API (rompería `pruebas/flujo.integracion.test.js`, que registra sin tipología, y bloquearía a quien no se clasifique) o dejar las opciones hardcodeadas en el frontend como en el diseño viejo (se desactualizan con el catálogo) |
 ---
 
+**ADR 2026-12-04 — Portado exacto de inicio y chatbot:** `InicioPage.vue`, `HeaderLanding.vue`, `FooterLanding.vue`, `ServiciosPage.vue`, la ruta `/servicios`, `App.vue`, `ChatbotWidget.vue` y `styles/chatbot.css` quedan byte a byte iguales a la copia `fronen ale`. No se portan cambios de stores, solicitudes, login, panel ni backend. La portada usa la marca SENA; el chatbot se muestra en inicio y en `/app/*` autenticado, con ocultar/restaurar persistido en `sessionStorage` y sin badge `1`.
+
 ## 8. Estado por fases
 
 > Marcar **solo** lo verificado en el código. `[ ]` = pendiente. Fecha y responsable se anotan al completar.
@@ -557,6 +559,7 @@ Cada regla es obligatoria y tiene su RF/RNF. **Si una tarea contradice alguna, d
 
 ### Fase 9 — Panel / reportes / configuración / pruebas
 - [x] PRD de producto en `DOCUMENTACION/PRD.md` (2026-11-25): consolida requisitos del borrador, decisiones vigentes, criterios de aceptación y brechas sin cambiar código ni estados.
+- [x] Portado exacto del menú de inicio y chatbot desde `fronen ale` (2026-12-04): landing, `/servicios`, visibilidad condicional del chatbot y ocultar/restaurar persistido; sin cambios en backend ni módulos ajenos.
 - [x] CRUD de configuración (plantillas, IA, parámetros, tipologías).
 - [x] `BACKEND/API_TEST.http` con pruebas manuales base.
 - [x] Endpoints de reportes exportables (RF-30) (2026-10-09): `GET /api/reportes?desde&hasta&formato=json|csv|xlsx|pdf`

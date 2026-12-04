@@ -96,6 +96,7 @@
   position: relative;
   display: flex;
   justify-content: flex-end;
+  margin-right: 8px;
 }
 
 /* Burbuja de sueÃ±o ("Zzz") a la izquierda de la mascota */
@@ -175,6 +176,7 @@
 
 .chat-bubble {
   position: relative;
+  z-index: 5;
   width: 80px;
   height: 90px;
   padding: 0;
@@ -191,23 +193,6 @@
 
 .chat-bubble .mascot-slot {
   display: block;
-}
-
-.chat-badge {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 30;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--sena-yellow);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 700;
-  box-shadow: 0 0 0 2px #fff;
 }
 
 /* ---------------- Panel de chat ---------------- */
@@ -1606,9 +1591,9 @@
 
 .chat-hide--bubble {
   position: absolute;
-  top: 4px;
-  left: 4px;
-  z-index: 31;
+  top: -8px;
+  right: -8px;
+  z-index: 4;
 }
 
 .head-btn--hide {
