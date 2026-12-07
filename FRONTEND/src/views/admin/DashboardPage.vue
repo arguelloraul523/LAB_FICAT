@@ -127,7 +127,7 @@
             <q-item v-for="p in pagos.filas" :key="p.id">
               <q-item-section>
                 <q-item-label class="mono">{{ p.referencia }}</q-item-label>
-                <q-item-label caption>{{ p.metodo }} · hace {{ p.hace }}</q-item-label>
+                <q-item-label caption>{{ p.cliente }} · {{ p.metodo }} · hace {{ p.hace }}</q-item-label>
               </q-item-section>
               <q-item-section side class="text-weight-bold text-secondary">{{ formatoCOP(p.valor) }}</q-item-section>
               <q-item-section side>
@@ -166,12 +166,15 @@
         <q-card-section class="text-h6 text-weight-bold text-secondary">Revisar pago</q-card-section>
         <q-card-section v-if="sel" class="q-gutter-y-sm">
           <div><span class="text-grey-7">Referencia:</span> <span class="mono">{{ sel.referencia }}</span></div>
+          <div><span class="text-grey-7">Cliente:</span> {{ sel.cliente }}</div>
           <div><span class="text-grey-7">Método:</span> {{ sel.metodo }}</div>
           <div><span class="text-grey-7">Valor reportado:</span> <strong>{{ formatoCOP(sel.valor) }}</strong></div>
           <div v-if="sel.recibo"><span class="text-grey-7">Recibo de caja:</span> <span class="mono">{{ sel.recibo }}</span></div>
           <div><span class="text-grey-7">Cargado:</span> hace {{ sel.hace }}</div>
         </q-card-section>
         <q-card-actions align="right" class="q-pa-md">
+          <q-btn v-if="sel?.comprobante" flat no-caps color="primary" icon="receipt_long" label="Ver comprobante" @click="verComprobante" />
+          <q-space />
           <q-btn flat no-caps label="Cerrar" v-close-popup />
           <q-btn outline no-caps color="negative" label="Rechazar" :disable="pagos.verificando" @click="rechazar" />
           <q-btn unelevated no-caps color="primary" label="Aprobar" :loading="pagos.verificando" @click="aprobar" />
@@ -188,6 +191,7 @@ import { useDashboardStore } from '@/store/dashboard'
 import { useTurnosStore } from '@/store/turnos'
 import { usePagosStore } from '@/store/pagos'
 import { useHistorialStore } from '@/store/historial'
+import { get } from '@/services/api.service'
 import { formatoCOP, fechaLarga, saludo, horaCorta } from '@/utils/formato'
 import { useNotificar } from '@/composables/useNotificar'
 import { useConfirmar } from '@/composables/useConfirmar'
@@ -249,6 +253,18 @@ async function enviarAlertas() {
 function abrirRevision(p) {
   sel.value = p
   dialogo.value = true
+}
+
+// Abre el comprobante subido por el cliente (stream autenticado desde GridFS).
+async function verComprobante() {
+  try {
+    const blob = await get(`/pagos/${sel.value.id}/comprobante`, { responseType: 'blob' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank')
+    setTimeout(() => URL.revokeObjectURL(url), 60000)
+  } catch (e) {
+    notificarError(e, 'No se pudo abrir el comprobante')
+  }
 }
 
 async function aprobar() {

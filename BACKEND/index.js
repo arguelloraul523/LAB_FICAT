@@ -377,6 +377,17 @@ const correrSeed = async () => {
         'Etapa actual: {{estado}}\nMotivo: {{motivo}}',
     },
     {
+      codigo: 'informe-aprobado',
+      nombre: 'Informe de resultados disponible',
+      tipo: 'Resultados',
+      canal: 'Ambos',
+      asunto: 'Informe de resultados disponible - {{codigoMuestra}}',
+      cuerpo:
+        'Hola {{nombre}}, el informe de resultados de tu muestra {{codigoMuestra}} (solicitud {{orden}}) ' +
+        'ya fue aprobado y está disponible.\n\n' +
+        'Ingresa a la plataforma en "Mis informes", responde la encuesta de satisfacción y descarga el PDF.',
+    },
+    {
       codigo: 'solicitud-cerrada',
       nombre: 'Solicitud cerrada',
       tipo: 'Resultados',

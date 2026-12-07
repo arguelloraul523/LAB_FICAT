@@ -111,6 +111,14 @@ const PLANTILLAS_FALLBACK = {
       '{{verbo}} la muestra {{codigoMuestra}} (prioridad {{prioridad}}, turno {{turno}}).\n' +
       'Etapa actual: {{estado}}\nMotivo: {{motivo}}',
   },
+  'informe-aprobado': {
+    canal: 'App',
+    asunto: 'Informe de resultados disponible - {{codigoMuestra}}',
+    cuerpo:
+      'Hola {{nombre}}, el informe de resultados de tu muestra {{codigoMuestra}} (solicitud {{orden}}) ' +
+      'ya fue aprobado y está disponible.\n\n' +
+      'Ingresa a la plataforma en "Mis informes", responde la encuesta de satisfacción y descarga el PDF.',
+  },
   'solicitud-cerrada': {
     canal: 'App',
     asunto: 'Solicitud {{orden}} cerrada',
@@ -373,6 +381,24 @@ const notificarAsignacionAnalista = async ({ analista, muestra, accion, motivo }
   });
 };
 
+// Evento: informe aprobado -> aviso al cliente dueño (RF-25/RF-26)
+const notificarInformeAprobado = async ({ muestra, solicitud }) => {
+  if (!solicitud) return null;
+  const usuario = await duenioDe(solicitud);
+  if (!usuario) return null;
+
+  return notificar({
+    codigo: 'informe-aprobado',
+    usuario,
+    solicitud,
+    variables: {
+      orden: solicitud.codigoPresolicitud,
+      codigoMuestra: muestra?.codigoMuestra || '(sin código)',
+      fecha: fecha(),
+    },
+  });
+};
+
 // Evento: solicitudCerrada -> cierre con encuesta completa e informe aprobado (RF-26/RF-15)
 const notificarCierre = async ({ solicitud }) => {
   if (!solicitud) return null;
@@ -418,6 +444,7 @@ export {
   notificarMuestraRechazada,
   notificarAvanceMuestra,
   notificarAsignacionAnalista,
+  notificarInformeAprobado,
   notificarCierre,
   notificarInconformidad,
 };

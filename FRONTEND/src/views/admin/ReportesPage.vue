@@ -8,7 +8,7 @@
           <div class="col-12 col-sm-4 col-md-3"><FechaInput v-model="desde" label="Desde" /></div>
           <div class="col-12 col-sm-4 col-md-3"><FechaInput v-model="hasta" label="Hasta" /></div>
           <div class="col-12 col-sm-4 col-md-auto">
-            <q-btn type="submit" unelevated color="primary" no-caps icon="search" label="Consultar" :loading="rep.cargando" />
+            <q-btn type="submit" unelevated color="primary" no-caps icon="search" label="Consultar" :loading="rep.cargando" class="boton-campo" />
           </div>
         </q-form>
       </q-card-section>
@@ -132,6 +132,8 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+/* Alinea el botón con la altura del FechaInput (q-input dense outlined). */
+.boton-campo { height: 40px; }
 .titulo { font-size: 30px; font-weight: 800; color: #00324d; margin: 0 0 4px; }
 .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
 .indicador { background: #fff; border: 1px solid #e3e9ef; border-radius: 20px; padding: 18px 20px; }

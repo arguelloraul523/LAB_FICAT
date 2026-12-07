@@ -49,6 +49,12 @@
 
     <main class="auth-lado-formulario">
       <q-card class="auth-card">
+        <!-- En móvil la animación vive dentro de la tarjeta, detrás del formulario. -->
+        <div class="auth-decoracion-form" aria-hidden="true">
+          <span v-for="n in 6" :key="`f-orb-${n}`" ref="orbesForm" class="auth-orb" :class="`orb-${n}`" />
+          <span v-for="n in 3" :key="`f-aro-${n}`" ref="arosForm" class="auth-aro" :class="`aro-${n}`" />
+          <span v-for="n in 12" :key="`f-particula-${n}`" ref="particulasForm" class="auth-particula" :class="`particula-${n}`" />
+        </div>
         <q-card-section class="auth-header">
           <q-btn
             flat
@@ -409,7 +415,49 @@ const orbes = ref([])
 const aros = ref([])
 const particulas = ref([])
 const trazoLogo = ref(null)
+const orbesForm = ref([])
+const arosForm = ref([])
+const particulasForm = ref([])
 const animaciones = []
+
+// Mueve orbes, aros y partículas; se usa con el juego del aside (escritorio)
+// y con el que va dentro de la tarjeta (móvil).
+function animarCapas(orbesEl, arosEl, particulasEl) {
+  if (orbesEl.length) {
+    animaciones.push(animate(orbesEl, {
+      x: [-26, 24, 30, -18, -26],
+      y: [16, -24, 10, 26, 16],
+      scale: [0.9, 1.1, 1.02, 0.95, 0.9],
+      opacity: [0.4, 0.7, 0.5, 0.65, 0.4],
+      duration: 6800,
+      delay: stagger(480),
+      loop: true,
+      ease: 'inOutSine',
+    }))
+  }
+
+  if (arosEl.length) {
+    animaciones.push(animate(arosEl, {
+      scale: [0.45, 1, 0.45],
+      opacity: [0, 0.3, 0],
+      duration: 3400,
+      delay: stagger(1050),
+      loop: true,
+      ease: 'outQuad',
+    }))
+  }
+
+  if (particulasEl.length) {
+    animaciones.push(animate(particulasEl, {
+      y: [0, -120, 0],
+      opacity: [0, 0.45, 0],
+      duration: 4600,
+      delay: stagger(260),
+      loop: true,
+      ease: 'linear',
+    }))
+  }
+}
 
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -434,34 +482,13 @@ onMounted(() => {
     }))
   }
 
-  animaciones.push(
-    animate(orbes.value, {
-      x: [-26, 24, 30, -18, -26],
-      y: [16, -24, 10, 26, 16],
-      scale: [0.9, 1.1, 1.02, 0.95, 0.9],
-      opacity: [0.4, 0.7, 0.5, 0.65, 0.4],
-      duration: 6800,
-      delay: stagger(480),
-      loop: true,
-      ease: 'inOutSine',
-    }),
-    animate(aros.value, {
-      scale: [0.45, 1, 0.45],
-      opacity: [0, 0.3, 0],
-      duration: 3400,
-      delay: stagger(1050),
-      loop: true,
-      ease: 'outQuad',
-    }),
-    animate(particulas.value, {
-      y: [0, -120, 0],
-      opacity: [0, 0.45, 0],
-      duration: 4600,
-      delay: stagger(260),
-      loop: true,
-      ease: 'linear',
-    })
-  )
+  // Solo se anima el juego visible: el del aside en escritorio, el de la
+  // tarjeta en móvil (el otro está oculto por CSS).
+  if (window.matchMedia('(max-width: 767px)').matches) {
+    animarCapas(orbesForm.value, arosForm.value, particulasForm.value)
+  } else {
+    animarCapas(orbes.value, aros.value, particulas.value)
+  }
 })
 
 onUnmounted(() => animaciones.forEach((animacion) => animacion.pause()))
@@ -834,6 +861,11 @@ async function registrar() {
   box-shadow: 0 24px 70px rgba(0, 35, 60, 0.28);
 }
 
+/* Juego decorativo de la tarjeta: solo se muestra en móvil (ver media query). */
+.auth-decoracion-form {
+  display: none;
+}
+
 .auth-header {
   padding: 8px 28px 22px;
 }
@@ -1010,16 +1042,47 @@ async function registrar() {
   font-weight: 700;
 }
 
-@media (max-width: 599px) {
+@media (max-width: 767px) {
   .auth-fondo {
     flex-direction: column;
   }
 
+  /* `relative` mantiene el containing block de orbes/aros/aurora: con
+     `static` se anclaban a la página y se dibujaban encima del formulario. */
   .auth-marca {
-    position: static;
+    position: relative;
     width: 100%;
     height: auto;
-    padding: 0;
+    padding: 12px;
+  }
+
+  /* Dimensionadas para un panel de 100vh: en la franja compacta solo
+     se verían recortadas (la aurora CSS se conserva como decoración). */
+  .auth-marca .auth-orb,
+  .auth-marca .auth-aro,
+  .auth-marca .auth-particula {
+    display: none;
+  }
+
+  /* La animación pasa a la tarjeta: detrás de los campos y recortada por su
+     propio `overflow: hidden`, para que se lea como parte del formulario. */
+  .auth-decoracion-form {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .auth-card > *:not(.auth-decoracion-form) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Quasar pinta los paneles de blanco y taparía la animación. */
+  .auth-card .q-tab-panels {
+    background: transparent;
   }
 
   .auth-marca-cristal {

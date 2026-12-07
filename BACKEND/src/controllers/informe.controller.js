@@ -11,7 +11,22 @@ import { abrirLectura, existe } from '../services/storage.service.js';
 // (nunca por /uploads; exige encuesta completa).
 // ============================================================
 
-const base = crudFactory(Informe, ['muestra', 'revisadoPor']);
+// Cada informe se pinta con su muestra, la pre-solicitud y el cliente dueño.
+// (El cliente solo recibe las suyas por el filtro de propiedad de la ruta.)
+const POBLAR_INFORME = [
+  {
+    path: 'muestra',
+    select: 'codigoMuestra etapaActual prioridad numeroTurno solicitud',
+    populate: {
+      path: 'solicitud',
+      select: 'codigoPresolicitud usuario',
+      populate: { path: 'usuario', select: 'nombres apellidos razonSocial' },
+    },
+  },
+  { path: 'revisadoPor', select: 'nombres apellidos' },
+];
+
+const base = crudFactory(Informe, POBLAR_INFORME);
 
 // Sube el PDF validado (el estado lo fija el servidor: "En revisión").
 const crear = asyncHandler(async (req, res) => {

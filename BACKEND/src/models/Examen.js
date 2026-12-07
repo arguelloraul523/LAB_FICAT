@@ -10,6 +10,7 @@ const examenSchema = new mongoose.Schema(
     // Datos técnicos del formulario LABFICAT ("Propuesta técnica y económica").
     metodo: { type: String, trim: true, default: null }, // p. ej. "AOAC 900.02 C:2023"
     tecnica: { type: String, trim: true, default: null }, // p. ej. "Gravimetría"
+    estandarCalidad: { type: Boolean, default: false }, // "°" = ensayo con estándares de calidad (Res. 1619:2015)
     tercerizado: { type: Boolean, default: false }, // "**" = ensayo tercerizado con laboratorio externo
     precio: { type: Number, required: true, min: 0 },
     tiempoRespuestaDias: { type: Number, required: true, min: 0 },

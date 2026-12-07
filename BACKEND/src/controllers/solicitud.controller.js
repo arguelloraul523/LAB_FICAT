@@ -8,6 +8,7 @@ import { emitirCupon } from '../services/cupones.service.js';
 import { guardar, abrirLectura, existe, eliminar } from '../services/storage.service.js';
 import { transicionValida } from '../constants/estados.js';
 import { sanitizarBody } from '../constants/camposPermitidos.js';
+import { regexDe } from '../utils/paginar.js';
 import Solicitud from '../models/Solicitud.js';
 import Cotizacion from '../models/Cotizacion.js';
 import Examen from '../models/Examen.js';
@@ -152,9 +153,16 @@ const crearCotizacion = asyncHandler(async (req, res) => {
   });
 
   await cotizacion.populate('detalles.examen');
-  const archivoPdf = await generarPdfCotizacion(cotizacion, solicitud);
-  cotizacion.archivoPdf = archivoPdf;
-  await cotizacion.save();
+  try {
+    const archivoPdf = await generarPdfCotizacion(cotizacion, solicitud);
+    cotizacion.archivoPdf = archivoPdf;
+    await cotizacion.save();
+  } catch (error) {
+    // Si el PDF falla no dejamos una cotización huérfana (sin PDF) ni la solicitud a medias.
+    console.error('[cotización] Error generando el PDF:', error);
+    await Cotizacion.deleteOne({ _id: cotizacion._id });
+    return res.status(500).json({ ok: false, mensaje: `No se pudo generar el PDF de la cotización: ${error.message}` });
+  }
 
   solicitud.estado = 'Cotizada';
   await solicitud.save();
@@ -243,8 +251,36 @@ const aceptarCotizacion = asyncHandler(async (req, res) => {
   }
 });
 
+// Listado de cotizaciones: más recientes primero y con la pre-solicitud y el
+// cliente visibles (antes no había orden ni referencia para ubicarlas).
+// Filtro opcional ?q= por número de cotización o código de pre-solicitud.
+const listarCotizaciones = asyncHandler(async (req, res) => {
+  const filtro = { ...(req.alcance || {}) };
+  const q = String(req.query.q || '').trim();
+  if (q) {
+    const regex = regexDe(q);
+    const solicitudes = await Solicitud.find({ codigoPresolicitud: regex }).select('_id');
+    filtro.$or = [
+      { numeroCotizacion: regex },
+      { solicitud: { $in: solicitudes.map((s) => s._id) } },
+    ];
+  }
+
+  const data = await Cotizacion.find(filtro)
+    .populate('detalles.examen')
+    .populate({
+      path: 'solicitud',
+      select: 'codigoPresolicitud estado usuario',
+      populate: { path: 'usuario', select: 'nombres apellidos correo' },
+    })
+    .sort({ createdAt: -1 });
+
+  res.json({ ok: true, total: data.length, data });
+});
+
 const cotizaciones = {
   ...crudFactory(Cotizacion, ['solicitud', 'detalles.examen']),
+  listar: listarCotizaciones,
   crear: crearCotizacion,
   aceptar: aceptarCotizacion,
   descargarPdf,

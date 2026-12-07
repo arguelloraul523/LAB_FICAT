@@ -76,6 +76,13 @@ router.get(
   autorizar('Administrador'),
   muestras.hojaTrabajo
 );
+// Acta de recepción CAT-ST-MI-F-002 en PDF (RF-17)
+router.get(
+  '/:id/acta-recepcion',
+  proteger,
+  autorizar('Administrador'),
+  muestras.actaRecepcion
+);
 // Cambio de etapa: transición válida + justificación en Re-ensayo (RF-23)
 router.put(
   '/:id/cambiar-etapa',

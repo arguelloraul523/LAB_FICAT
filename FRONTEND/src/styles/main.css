@@ -69,8 +69,8 @@ body {
 .q-drawer__content.drawer-sena {
   background: #0b2238;
   color: #fff;
-  border-right: 1px solid rgba(20, 55, 89, 0.5);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: none;
 }
 
 /* Scroll del contenido del drawer cuando excede viewport */

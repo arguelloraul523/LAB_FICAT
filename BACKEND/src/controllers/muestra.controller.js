@@ -11,7 +11,9 @@ import {
   POBLAR_EXAMEN,
 } from '../services/muestras.service.js';
 import { ANCHOS_ROTULO, htmlRotulo, htmlHojaTrabajo } from '../services/rotulo.service.js';
+import { generarPdfRecepcion } from '../services/pdf.service.js';
 import Muestra from '../models/Muestra.js';
+import Cotizacion from '../models/Cotizacion.js';
 import HistorialMuestra from '../models/HistorialMuestra.js';
 
 // ===== Muestras / recepción (RF-09, RF-17 a RF-21) =====
@@ -35,7 +37,10 @@ const crear = asyncHandler(async (req, res) => {
 // Listado de muestras (el personal ve todos los datos; el Cliente solo lo suyo).
 const listar = asyncHandler(async (req, res) => {
   const consulta = Muestra.find(req.alcance || {})
-    .populate('solicitud')
+    .populate({
+      path: 'solicitud',
+      populate: { path: 'usuario', select: 'nombres apellidos razonSocial' },
+    })
     .populate('recepcionista')
     .populate('analista')
     .populate('examenes.examen');
@@ -130,6 +135,33 @@ const consultarDatosCliente = asyncHandler(async (req, res) => {
   res.json({ ok: true, data: datos });
 });
 
+// Acta de recepción de muestras (CAT-ST-MI-F-002, RF-17). Se genera bajo
+// demanda desde los datos ya guardados; no se almacena en GridFS.
+const actaRecepcion = asyncHandler(async (req, res) => {
+  const muestra = await Muestra.findById(req.params.id)
+    .populate({ path: 'solicitud', populate: [{ path: 'usuario' }, { path: 'tipoMuestra' }] })
+    .populate('recepcionista', 'nombres apellidos')
+    .populate('examenes.examen');
+  if (!muestra) return res.status(404).json({ ok: false, mensaje: 'Registro no encontrado' });
+
+  const cotizacion = await Cotizacion.findOne({ solicitud: muestra.solicitud?._id }).sort({
+    createdAt: -1,
+  });
+
+  const buffer = await generarPdfRecepcion({
+    muestra,
+    solicitud: muestra.solicitud,
+    cotizacion,
+  });
+
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader(
+    'Content-Disposition',
+    `inline; filename="recepcion-${muestra.codigoMuestra || muestra._id}.pdf"`
+  );
+  res.send(buffer);
+});
+
 const muestras = {
   // CRUD base (actualizar/eliminar); listar/obtener/crear se sobreescriben
   // abajo porque aplican el código ciego (RF-22) y la recepción (RF-09).
@@ -141,6 +173,7 @@ const muestras = {
   cola,
   rotulo,
   hojaTrabajo,
+  actaRecepcion,
   cambiarEtapa,
   asignar,
   reabrir,

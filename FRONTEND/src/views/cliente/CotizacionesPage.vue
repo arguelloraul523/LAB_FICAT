@@ -2,11 +2,23 @@
   <div>
     <EncabezadoPagina titulo="Cotizaciones" icono="request_quote">
       <template #acciones>
+        <q-input
+          v-model="texto"
+          dense
+          outlined
+          clearable
+          debounce="200"
+          label="Buscar número o PRE"
+          class="q-mr-sm"
+          style="min-width: 220px"
+        >
+          <template #prepend><q-icon name="search" /></template>
+        </q-input>
         <q-btn v-if="puedeCotizar" color="primary" icon="add" label="Nueva cotización" no-caps @click="abrirNueva" />
       </template>
     </EncabezadoPagina>
 
-    <TablaDatos :filas="filas" :columnas="columnas" :cargando="cargando" mensaje-vacio="No hay cotizaciones">
+    <TablaDatos :filas="filasVisibles" :columnas="columnas" :cargando="cargando" mensaje-vacio="No hay cotizaciones">
       <template #body-cell-estado="props">
         <q-td :props="props"><q-badge :color="colorEstado(props.value)" text-color="white">{{ props.value }}</q-badge></q-td>
       </template>
@@ -141,12 +153,37 @@ const solicitudes = ref([])
 const examenesSolicitud = ref([])
 const formNueva = reactive({ solicitud: null, cantidad: 1 })
 
-const columnas = [
+const columnas = computed(() => [
   { name: 'numeroCotizacion', label: 'Número', field: 'numeroCotizacion', align: 'left' },
+  { name: 'presolicitud', label: 'Pre-solicitud', field: 'presolicitud', align: 'left' },
+  ...(auth.rol === 'Administrador'
+    ? [{ name: 'cliente', label: 'Cliente', field: 'cliente', align: 'left' }]
+    : []),
   { name: 'valorTotal', label: 'Valor', field: 'valorTotal', align: 'left' },
   { name: 'estado', label: 'Estado', field: 'estado', align: 'left' },
+  { name: 'fecha', label: 'Fecha', field: 'fecha', align: 'left', format: (v) => (v ? new Date(v).toLocaleDateString('es-CO') : '—') },
   { name: 'acciones', label: 'Acciones', field: '', align: 'left' },
-]
+])
+
+const texto = ref('')
+
+// Filtro local por número, código de pre-solicitud o cliente.
+const filasVisibles = computed(() => {
+  const t = texto.value.trim().toLowerCase()
+  return filas.value
+    .map((c) => {
+      const sol = c.solicitud || {}
+      const u = sol.usuario || {}
+      const nombre = `${u.nombres || ''} ${u.apellidos || ''}`.trim()
+      return {
+        ...c,
+        presolicitud: sol.codigoPresolicitud || '—',
+        cliente: nombre || u.correo || '—',
+        fecha: c.createdAt,
+      }
+    })
+    .filter((c) => !t || `${c.numeroCotizacion} ${c.presolicitud} ${c.cliente}`.toLowerCase().includes(t))
+})
 
 const form = reactive({ nombreFirmante: '', documentoFirmante: '', firmaImagen: '', aceptaTerminos: false })
 
@@ -235,15 +272,18 @@ async function crearCotizacion() {
   }
   guardando.value = true
   try {
+    const sol = solicitudes.value.find((s) => s._id === formNueva.solicitud)
     const examenes = examenesSolicitud.value.map((e) => ({
       examen: e.examen?._id || e.examen,
       cantidadMuestras: aNumero(formNueva.cantidad) || 1,
     }))
-    await post('/cotizaciones', { solicitud: formNueva.solicitud, examenes })
-    notificarOk('Cotización generada')
+    const res = await post('/cotizaciones', { solicitud: formNueva.solicitud, examenes })
+    const numero = res?.data?.numeroCotizacion || 'Cotización'
+    notificarOk(`${numero} generada${sol?.codigoPresolicitud ? ` para ${sol.codigoPresolicitud}` : ''}`)
     dialogoNueva.value = false
     Object.assign(formNueva, { solicitud: null, cantidad: 1 })
     examenesSolicitud.value = []
+    solicitudes.value = [] // la usada ya no está "Pre-solicitud": recargar al abrir
     await cargar()
   } catch (e) {
     notificarError(e, 'No se pudo generar la cotización')

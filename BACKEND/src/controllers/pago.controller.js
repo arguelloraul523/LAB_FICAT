@@ -1,8 +1,10 @@
 import asyncHandler from '../utils/asyncHandler.js';
+import path from 'path';
 import crudFactory from '../utils/crudFactory.js';
 import crudConAuditoria from '../utils/crudConAuditoria.js';
 import { emitirCupon } from '../services/cupones.service.js';
 import { registrarPago, verificarPago, bandejaPendientes, misPagos } from '../services/pagos.service.js';
+import { abrirLectura, nombreArchivo } from '../services/storage.service.js';
 import { esCliente } from '../middlewares/propietario.middleware.js';
 import CuentaRecaudo from '../models/CuentaRecaudo.js';
 import Cotizacion from '../models/Cotizacion.js';
@@ -61,6 +63,37 @@ const pagos = {
   misPagos: asyncHandler(async (req, res) => {
     const { total, data } = await misPagos(req.alcance || {});
     res.json({ ok: true, total, data });
+  }),
+  // Comprobante subido: stream desde GridFS (solo Admin o el dueño del pago).
+  comprobante: asyncHandler(async (req, res) => {
+    const pago = await Pago.findById(req.params.id).select('archivoComprobante');
+    if (!pago) return res.status(404).json({ ok: false, mensaje: 'Registro no encontrado' });
+    if (!pago.archivoComprobante) {
+      return res.status(404).json({ ok: false, mensaje: 'El pago no tiene comprobante adjunto' });
+    }
+
+    // Tipo de contenido según la extensión con que se guardó (JPG/PNG/PDF).
+    const nombre = (await nombreArchivo(pago.archivoComprobante)) || '';
+    const ext = path.extname(nombre).toLowerCase();
+    const tipos = {
+      '.pdf': 'application/pdf',
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.webp': 'image/webp',
+    };
+
+    res.setHeader('Content-Type', tipos[ext] || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `inline; filename="comprobante${ext || ''}"`);
+    const stream = abrirLectura(pago.archivoComprobante);
+    stream.on('error', () => {
+      if (!res.headersSent) {
+        res.status(404).json({ ok: false, mensaje: 'El comprobante no está disponible' });
+      } else {
+        res.end();
+      }
+    });
+    stream.pipe(res);
   }),
 };
 

@@ -42,17 +42,19 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import EncabezadoPagina from '@/components/Encabezados/EncabezadoPagina.vue'
 import TablaDatos from '@/components/Tables/TablaDatos.vue'
 import { get, post } from '@/services/api.service'
 import { useCatalogoStore } from '@/store/catalogo'
+import { useAuthStore } from '@/store/auth'
 import { useNotificar } from '@/composables/useNotificar'
 import { obligatorio } from '@/utils/reglas'
 
 const { notificarOk, notificarError, notificarInfo, validacionFallida } = useNotificar()
 
 const catalogo = useCatalogoStore()
+const auth = useAuthStore()
 const cargando = ref(false)
 const guardando = ref(false)
 const dialogo = ref(false)
@@ -60,13 +62,17 @@ const filas = ref([])
 const tipos = ref([])
 const examenes = ref([])
 
-const columnas = [
+// La columna "Cliente" solo la ve el Administrador (el Cliente ya sabe quién es).
+const columnas = computed(() => [
   { name: 'codigoPresolicitud', label: 'Código', field: 'codigoPresolicitud', align: 'left', sortable: true },
+  ...(auth.rol === 'Administrador'
+    ? [{ name: 'cliente', label: 'Cliente', field: 'cliente', align: 'left' }]
+    : []),
   { name: 'descripcionMuestra', label: 'Muestra', field: 'descripcionMuestra', align: 'left' },
   { name: 'origen', label: 'Origen', field: 'origen', align: 'left' },
   { name: 'estado', label: 'Estado', field: 'estado', align: 'left' },
   { name: 'fechaCreacion', label: 'Fecha', field: 'fechaCreacion', align: 'left', format: (v) => new Date(v).toLocaleDateString('es-CO') },
-]
+])
 
 const form = reactive({
   tipoMuestra: null,
@@ -94,7 +100,11 @@ async function cargar() {
   cargando.value = true
   try {
     const data = await get('/solicitudes')
-    filas.value = data.data || []
+    filas.value = (data.data || []).map((s) => {
+      const u = s.usuario || {}
+      const nombre = `${u.nombres || ''} ${u.apellidos || ''}`.trim()
+      return { ...s, cliente: nombre || u.correo || '—' }
+    })
   } catch (e) {
     notificarError(e, 'No se pudieron cargar las solicitudes')
   } finally {

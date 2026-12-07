@@ -4,6 +4,7 @@ import Informe from '../models/Informe.js';
 import Muestra from '../models/Muestra.js';
 import { transicionValida } from '../constants/estados.js';
 import { encuestaCompleta, intentarCerrarSolicitud } from './cierre.service.js';
+import { notificarInformeAprobado } from './notificaciones.service.js';
 
 // ============================================================
 // Informes de resultados (RF-25).
@@ -54,8 +55,19 @@ const aprobarInforme = async ({ id, usuario }) => {
   informe.fechaEnvio = new Date();
   await informe.save();
 
-  const muestra = await Muestra.findById(informe.muestra).select('solicitud codigoMuestra');
-  if (muestra) await intentarCerrarSolicitud(muestra.solicitud);
+  const muestra = await Muestra.findById(informe.muestra)
+    .select('solicitud codigoMuestra')
+    .populate({ path: 'solicitud', select: 'codigoPresolicitud usuario' });
+  if (muestra) {
+    await intentarCerrarSolicitud(muestra.solicitud?._id || muestra.solicitud);
+    // Aviso al cliente dueño de la muestra (App + correo). Un fallo al
+    // notificar nunca rompe la aprobación (RNF-09).
+    try {
+      await notificarInformeAprobado({ muestra, solicitud: muestra.solicitud });
+    } catch (err) {
+      console.error(`⚠️  No se pudo notificar el informe aprobado: ${err.message}`);
+    }
+  }
 
   return informe;
 };

@@ -45,6 +45,14 @@ router.get(
   filtrarPropios(alcances.pago),
   pagos.listar
 );
+// Comprobante: stream autenticado (Administrador o el dueño del pago).
+router.get(
+  '/:id/comprobante',
+  proteger,
+  autorizar('Administrador', 'Cliente'),
+  exigirPropietario(Pago, alcances.pago),
+  pagos.comprobante
+);
 router.get(
   '/:id',
   proteger,

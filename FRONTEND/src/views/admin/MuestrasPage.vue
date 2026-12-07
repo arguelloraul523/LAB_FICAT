@@ -13,11 +13,23 @@
       <template #body-cell-etapaActual="props">
         <q-td :props="props"><q-badge color="secondary" text-color="white">{{ props.value }}</q-badge></q-td>
       </template>
+      <template #body-cell-estado="props">
+        <q-td :props="props"><q-badge :color="colorEstado(props.value)" text-color="white">{{ props.value }}</q-badge></q-td>
+      </template>
       <template #body-cell-acciones="props">
         <q-td :props="props">
-          <q-btn flat dense color="primary" icon="update" label="Etapa" no-caps @click="abrirEtapa(props.row)" />
-          <q-btn flat dense color="negative" icon="send" label="Enviar observaciones" no-caps @click="abrirObservaciones(props.row)" />
-          <q-btn v-if="props.row.estado !== 'Rechazada'" flat dense color="warning" icon="block" label="Rechazar" no-caps @click="abrirRechazo(props.row)" />
+          <q-btn flat dense round color="primary" icon="update" @click="abrirEtapa(props.row)">
+            <q-tooltip>Cambiar etapa</q-tooltip>
+          </q-btn>
+          <q-btn flat dense round color="info" icon="send" @click="abrirObservaciones(props.row)">
+            <q-tooltip>Enviar observaciones al cliente</q-tooltip>
+          </q-btn>
+          <q-btn flat dense round color="secondary" icon="picture_as_pdf" @click="verActa(props.row)">
+            <q-tooltip>Acta de recepción (PDF)</q-tooltip>
+          </q-btn>
+          <q-btn v-if="props.row.estado !== 'Rechazada'" flat dense round color="negative" icon="block" @click="abrirRechazo(props.row)">
+            <q-tooltip>Rechazar muestra</q-tooltip>
+          </q-btn>
         </q-td>
       </template>
     </TablaDatos>
@@ -55,7 +67,7 @@
             <q-input v-model="formObs.contenido" label="Observaciones" outlined dense type="textarea" autogrow lazy-rules :rules="[v => !!v || 'Obligatorio']" />
             <div class="row justify-end q-gutter-sm">
               <q-btn flat label="Cancelar" color="grey-7" v-close-popup no-caps />
-              <q-btn type="submit" color="negative" label="Enviar" :loading="guardando" no-caps />
+              <q-btn type="submit" color="info" label="Enviar" :loading="guardando" no-caps />
             </div>
           </q-form>
         </q-card-section>
@@ -86,7 +98,7 @@
             <q-input v-model="formRechazo.observaciones" label="Observaciones" outlined dense type="textarea" autogrow />
             <div class="row justify-end q-gutter-sm">
               <q-btn flat label="Cancelar" color="grey-7" v-close-popup no-caps />
-              <q-btn type="submit" color="warning" label="Rechazar muestra" :loading="guardando" no-caps />
+              <q-btn type="submit" color="negative" label="Rechazar muestra" :loading="guardando" no-caps />
             </div>
           </q-form>
         </q-card-section>
@@ -117,17 +129,37 @@ const motivos = ref([])
 const etapas = ['Recepción', 'Análisis', 'Observaciones', 'Resultados', 'Validación', 'Re-ensayo', 'Finalizada']
 
 const columnas = [
-  { name: 'codigoMuestra', label: 'Código', field: 'codigoMuestra', align: 'left' },
-  { name: 'prioridad', label: 'Prioridad', field: 'prioridad', align: 'left' },
-  { name: 'numeroTurno', label: 'Turno', field: 'numeroTurno', align: 'left' },
-  { name: 'etapaActual', label: 'Etapa', field: 'etapaActual', align: 'left' },
-  { name: 'estado', label: 'Estado', field: 'estado', align: 'left' },
-  { name: 'acciones', label: 'Acciones', field: '', align: 'left' },
+  { name: 'codigoMuestra', label: 'Código', field: 'codigoMuestra', align: 'left', style: 'white-space: nowrap' },
+  { name: 'prioridad', label: 'Prioridad', field: 'prioridad', align: 'center', style: 'width: 90px' },
+  { name: 'numeroTurno', label: 'Turno', field: 'numeroTurno', align: 'center', style: 'width: 80px' },
+  { name: 'etapaActual', label: 'Etapa', field: 'etapaActual', align: 'center' },
+  { name: 'estado', label: 'Estado', field: 'estado', align: 'center' },
+  { name: 'acciones', label: 'Acciones', field: '', align: 'right', style: 'width: 190px' },
 ]
+
+// Color del badge de estado (el estado lo fija el servidor).
+const COLOR_ESTADO = {
+  Aceptada: 'positive',
+  'En observación': 'warning',
+  Rechazada: 'negative',
+  Recibida: 'grey-6',
+}
+const colorEstado = (estado) => COLOR_ESTADO[estado] || 'grey-6'
 
 const formEtapa = reactive({ etapaActual: '', justificacion: '' })
 const formObs = reactive({ asunto: '', contenido: '' })
 const formRechazo = reactive({ motivo: null, observaciones: '' })
+
+// Acta de recepción CAT-ST-MI-F-002 en PDF (se abre en otra pestaña).
+async function verActa(row) {
+  try {
+    const blob = await get(`/muestras/${row._id}/acta-recepcion`, { responseType: 'blob' })
+    const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }))
+    window.open(url, '_blank')
+  } catch (e) {
+    notificarError(e, 'No se pudo generar el acta de recepción')
+  }
+}
 
 async function cargar() {
   cargando.value = true

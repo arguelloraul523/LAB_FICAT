@@ -21,14 +21,18 @@ export const usePagosStore = defineStore('pagos', {
       s.pendientes.map((p) => {
         const cupon = p.cupon || {}
         const solicitud = cupon.cotizacion?.solicitud || {}
+        const cliente = solicitud.usuario || {}
+        const nombreCliente = `${cliente.nombres || ''} ${cliente.apellidos || ''}`.trim()
         return {
           id: p._id,
           referencia: solicitud.codigoPresolicitud || cupon.codigoReferencia || 'Sin referencia',
+          cliente: nombreCliente || cliente.correo || '—',
           metodo: p.metodo,
           valor: p.valorReportado,
           hace: tiempoDesde(p.fechaCarga).texto,
           fechaPago: p.fechaPagoReportada,
           recibo: p.numeroReciboCaja || '',
+          comprobante: Boolean(p.archivoComprobante),
         }
       }),
   },

@@ -40,10 +40,13 @@
 
 <script setup>
 import { computed } from 'vue'
+import { fechaHoraLocal } from '@/utils/formato'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
   label: { type: String, default: 'Fecha y hora' },
+  // Un campo opcional puede quedar vacío; uno obligatorio exige fecha y hora.
+  requerido: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:modelValue'])
 
@@ -51,16 +54,25 @@ const emit = defineEmits(['update:modelValue'])
 const fecha = computed(() => String(props.modelValue || '').slice(0, 10))
 const hora = computed(() => String(props.modelValue || '').slice(11, 16))
 
-const reglaFechaHora = (v) =>
-  /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(String(v || '').trim()) ||
-  'Elige la fecha y la hora'
+// Vacío = válido (salvo si es obligatorio). Con texto, exige el formato completo
+// y una fecha real: evita "2026-13-45" o una hora a medio escribir.
+const reglaFechaHora = (v) => {
+  const texto = String(v || '').trim()
+  if (!texto) return props.requerido ? 'Elige la fecha y la hora' : true
+  if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(texto)) {
+    return 'Completa la fecha y la hora (AAAA-MM-DD HH:MM)'
+  }
+  return !Number.isNaN(new Date(texto.replace(' ', 'T')).getTime()) || 'La fecha u hora no es válida'
+}
 
 function alElegirFecha(nuevaFecha) {
   emit('update:modelValue', `${nuevaFecha} ${hora.value || '00:00'}`)
 }
 
 function alElegirHora(nuevaHora) {
-  emit('update:modelValue', `${fecha.value || '1970-01-01'} ${nuevaHora}`)
+  // Si todavía no hay fecha se usa la de hoy (nunca 1970-01-01).
+  const f = fecha.value || fechaHoraLocal().slice(0, 10)
+  emit('update:modelValue', `${f} ${nuevaHora}`)
 }
 </script>
 

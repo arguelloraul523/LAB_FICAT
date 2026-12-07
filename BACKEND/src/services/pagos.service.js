@@ -160,7 +160,12 @@ const bandejaPendientes = ({ pagina, limite } = {}) =>
         path: 'cupon',
         populate: {
           path: 'cotizacion',
-          populate: { path: 'solicitud', select: 'codigoPresolicitud estado usuario' },
+          populate: {
+            path: 'solicitud',
+            select: 'codigoPresolicitud estado usuario',
+            // Nombre del cliente para que el admin sepa quién reportó el pago.
+            populate: { path: 'usuario', select: 'nombres apellidos correo' },
+          },
         },
       },
     ],

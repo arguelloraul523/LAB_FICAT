@@ -5,16 +5,16 @@
       <q-toolbar class="topbar-toolbar">
         <q-btn flat round dense icon="menu" aria-label="Abrir menú" class="lt-md q-mr-sm" @click="drawer = !drawer" />
 
-        <div class="topbar-chip">
-          <span class="pulse-wrap">
-            <span class="pulse-ping" />
-            <span class="pulse-dot" />
-          </span>
-          <span>Código ciego activo</span>
+        <div class="topbar-marca">
+          <img src="/favicon.svg" alt="LABFICAT" class="topbar-marca__logo" />
+          <div class="column">
+            <div class="row items-center no-wrap">
+              <span class="topbar-marca__nombre">LABFICAT</span>
+              <span class="topbar-marca__pill">LIMS</span>
+            </div>
+            <span class="topbar-marca__sub gt-xs">Laboratorio &amp; Ensayos</span>
+          </div>
         </div>
-
-        <span class="topbar-sep gt-sm">•</span>
-        <span class="topbar-tagline gt-sm">PORTAL OFICIAL DE LABORATORIO SENA</span>
 
         <q-space />
 
@@ -71,17 +71,6 @@
     <q-drawer v-model="drawer" show-if-above :width="260" :breakpoint="1023" class="drawer-sena text-white">
       <div class="drawer-contenido-scroll">
         <div class="drawer-contenido">
-          <div class="marca row items-center no-wrap">
-            <div class="marca-logo"><q-icon name="biotech" size="24px" color="white" /></div>
-            <div class="column marca-texto">
-              <div class="row items-center no-wrap">
-                <span class="marca-sena">LABFICAT</span>
-                <span class="marca-pill">LIMS</span>
-              </div>
-              <span class="marca-sub">Laboratorio & Ensayos</span>
-            </div>
-          </div>
-
           <nav aria-label="Navegación principal" class="nav-principal">
             <template v-for="g in grupos" :key="g.titulo">
               <div class="grupo-titulo">{{ g.titulo }}</div>
@@ -99,14 +88,6 @@
               </q-item>
             </template>
           </nav>
-
-          <div class="calidad-card">
-            <span class="calidad-icono"><q-icon name="verified" size="19px" /></span>
-            <div class="column calidad-texto">
-              <span class="calidad-titulo">ISO/IEC 17025:2017</span>
-              <span class="calidad-sub">Acreditado ONAC • 19-LAB</span>
-            </div>
-          </div>
 
           <div class="tarjeta-usuario">
             <div class="row items-center no-wrap q-gutter-x-sm tarjeta-fila">
@@ -157,14 +138,16 @@ const GRUPOS = [
   {
     titulo: 'Operación',
     items: [
-      { name: 'panel', label: 'Inicio', icon: 'home', roles: ['Administrador', 'Cliente'] },
+      { name: 'panel', label: 'Inicio', icon: 'home', roles: ['Cliente'] },
       { name: 'dashboard', label: 'Dashboard', icon: 'dashboard', roles: ['Administrador'] },
       { name: 'recepcion', label: 'Recepción', icon: 'inbox', roles: ['Administrador'] },
       { name: 'muestras-admin', label: 'Muestras (gestión)', icon: 'assessment', roles: ['Administrador'] },
+      { name: 'informes-admin', label: 'Informes', icon: 'description', roles: ['Administrador'] },
       { name: 'cola', label: 'Cola del día', icon: 'format_list_numbered', roles: ['Administrador'] },
       { name: 'solicitudes', label: 'Solicitudes', icon: 'description', roles: ['Administrador', 'Cliente'] },
       { name: 'cotizaciones', label: 'Cotizaciones', icon: 'request_quote', roles: ['Administrador', 'Cliente'] },
       { name: 'pagos', label: 'Mis pagos', icon: 'payments', roles: ['Cliente'] },
+      { name: 'informes', label: 'Mis informes', icon: 'description', roles: ['Cliente'] },
       { name: 'muestras', label: 'Mis muestras', icon: 'biotech', roles: ['Cliente'] },
     ],
   },
@@ -174,6 +157,7 @@ const GRUPOS = [
       { name: 'usuarios', label: 'Usuarios', icon: 'group', roles: ['Administrador'] },
       { name: 'verificaciones', label: 'Verificación SENA', icon: 'verified', roles: ['Administrador'] },
       { name: 'catalogo-admin', label: 'Catálogo y precios', icon: 'inventory_2', roles: ['Administrador'] },
+      { name: 'encuesta-preguntas', label: 'Preguntas de encuesta', icon: 'fact_check', roles: ['Administrador'] },
       { name: 'plantillas', label: 'Plantillas de correo', icon: 'mail', roles: ['Administrador'] },
     ],
   },
@@ -246,44 +230,40 @@ onMounted(cargarNotificaciones)
 }
 .topbar-toolbar { min-height: 64px; padding: 0 24px; }
 
-.topbar-chip {
-  display: inline-flex;
+/* ---------- Marca en la barra superior ---------- */
+.topbar-marca {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  color: #064e3b;
+  gap: 10px;
+  min-width: 0;
+}
+.topbar-marca__logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: block;
+  flex-shrink: 0;
+}
+.topbar-marca__nombre {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: #0b2238;
+}
+.topbar-marca__pill {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(57, 169, 0, 0.14);
+  color: #2d7a00;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.topbar-marca__sub {
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-}
-.pulse-wrap {
-  position: relative;
-  display: inline-flex;
-  width: 8px;
-  height: 8px;
-}
-.pulse-ping,
-.pulse-dot {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: #39a900;
-}
-.pulse-ping { animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
-@keyframes ping {
-  75%, 100% { transform: scale(2.2); opacity: 0; }
-}
-
-.topbar-sep { color: #cbd5e1; }
-.topbar-tagline {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: #94a3b8;
+  line-height: 1.1;
+  color: #64748b;
 }
 
 .campana {
@@ -342,112 +322,59 @@ onMounted(cargarNotificaciones)
 
 /* ---------- Drawer navy (el fondo vive en styles/main.css porque Quasar
    aplica la clase al `.q-drawer__content`, fuera del scope de Vue) ---------- */
-  .marca { gap: 14px; padding: 0 16px; }
-  .marca-logo {
-    width: 40px;
-    height: 40px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #39a900, #226d00);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 8px 20px -8px rgba(57, 169, 0, 0.6);
-    flex-shrink: 0;
-  }
-  .marca-texto { line-height: 1.15; min-width: 0; }
-  .marca-sena { font-weight: 900; font-size: 18px; letter-spacing: -0.02em; color: #fff; }
-  .marca-pill {
-    margin-left: 6px;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: rgba(57, 169, 0, 0.2);
-    color: #6fdf43;
-    border: 1px solid rgba(57, 169, 0, 0.3);
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-  }
-  .marca-sub { font-weight: 500; font-size: 11px; color: #94a3b8; }
-
-  .grupo-titulo {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #9db2c0;
-    padding: 16px 16px 6px;
-  }
   .nav-principal {
     flex: 1 1 auto;
     overflow-y: auto;
     min-height: 0;
-    padding: 0 8px;
+    padding: 0;
   }
+  .grupo-titulo {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8ba0b2;
+    padding: 14px 10px 6px;
+    margin-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .grupo-titulo:first-child { border-top: 0; margin-top: 0; padding-top: 4px; }
   .nav-item {
     position: relative;
-    min-height: 42px;
-    border-radius: 12px;
-    margin-bottom: 4px;
-    color: #cbd5e1;
+    min-height: 40px;
+    border-radius: 8px;
+    margin-bottom: 2px;
+    color: #c3d0da;
     font-size: 13px;
     font-weight: 500;
     transition: background 0.15s ease, color 0.15s ease;
   }
-  .nav-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
-  .nav-icono { min-width: 36px; padding-right: 0; color: inherit; }
+  .nav-item:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+  .nav-icono { min-width: 32px; padding-right: 0; color: #8ba0b2; }
+  .nav-item:hover .nav-icono { color: #c3d0da; }
   .nav-activo {
-    background: linear-gradient(90deg, #39a900, #226d00);
+    background: rgba(57, 169, 0, 0.16);
     color: #fff !important;
     font-weight: 600;
-    box-shadow: 0 10px 24px -10px rgba(57, 169, 0, 0.8);
   }
+  .nav-activo .nav-icono { color: #6fdf43; }
   .nav-activo::before {
     content: '';
     position: absolute;
-    left: -24px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 6px;
-    height: 24px;
-    border-radius: 0 999px 999px 0;
-    background: #6fdf43;
-    box-shadow: 0 0 12px #6fdf43;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: #39a900;
   }
 
-.calidad-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(8px);
-}
-.calidad-icono {
-  width: 32px;
-  height: 32px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(57, 169, 0, 0.2);
-  color: #6fdf43;
-  border: 1px solid rgba(57, 169, 0, 0.3);
-  flex-shrink: 0;
-}
-.calidad-texto { min-width: 0; }
-.calidad-titulo { font-size: 11px; font-weight: 600; color: #fff; }
-.calidad-sub { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #94a3b8; }
-
 .tarjeta-usuario {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 14px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 14px 8px 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   /* Un nombre largo no debe empujar la tarjeta ni el botón de salir. */
   min-width: 0;
   max-width: 100%;
@@ -456,23 +383,22 @@ onMounted(cargarNotificaciones)
 .tarjeta-fila { min-width: 0; max-width: 100%; }
 .tarjeta-datos { min-width: 0; flex: 1 1 auto; }
 .avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #0b2238, #102a45);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
   color: #fff;
-  font-weight: 800;
-  font-size: 12px;
+  font-weight: 700;
+  font-size: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 0 2px rgba(57, 169, 0, 0.4);
   flex-shrink: 0;
 }
 .usuario-nombre {
   color: #fff;
-  font-weight: 700;
-  font-size: 13px;
+  font-weight: 600;
+  font-size: 12.5px;
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
@@ -486,7 +412,8 @@ onMounted(cargarNotificaciones)
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.btn-salir { color: #cbd5e1; min-height: 34px; font-size: 12px; max-width: 100%; }
+.btn-salir { color: #94a3b8; min-height: 30px; font-size: 12px; max-width: 100%; padding-left: 0; }
+.btn-salir:hover { color: #fff; }
 
 /* ---------- Contenido ---------- */
 .pagina { background: transparent; }

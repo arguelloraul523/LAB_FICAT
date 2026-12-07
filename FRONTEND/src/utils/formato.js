@@ -56,3 +56,20 @@ export function fechaLarga(fecha = new Date()) {
 export function horaCorta(fecha) {
   return new Intl.DateTimeFormat('es-CO', { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(fecha))
 }
+
+// "YYYY-MM-DD HH:MM" en hora local: el formato que usa el componente FechaHoraInput.
+export function fechaHoraLocal(fecha = new Date()) {
+  const d = fecha instanceof Date ? fecha : new Date(fecha)
+  if (Number.isNaN(d.getTime())) return ''
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+// Convierte "YYYY-MM-DD HH:MM" a ISO 8601 completo.
+// Devuelve null si está vacío o si la fecha no es válida (nunca lanza).
+export function aISO(texto) {
+  const t = String(texto || '').trim()
+  if (!t) return null
+  const d = new Date(t.replace(' ', 'T'))
+  return Number.isNaN(d.getTime()) ? null : d.toISOString()
+}

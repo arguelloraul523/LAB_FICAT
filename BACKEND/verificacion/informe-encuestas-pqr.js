@@ -78,7 +78,9 @@ const errorEsperado = async (fn, status, msg) => {
   let muestrasSolicitud = [];
   Muestra.find = () => ({ select: async () => muestrasSolicitud });
   let muestraSel = null;
-  Muestra.findById = () => ({ select: async () => muestraSel });
+  Muestra.findById = () => ({
+    select: () => ({ populate: async () => muestraSel }),
+  });
 
   let informeActual = null;
   const thenable = (getVal) => {
@@ -273,13 +275,20 @@ const errorEsperado = async (fn, status, msg) => {
   reset();
   informeActual = { _id: 'inf1', estado: 'En revisión', archivoPdf: 'x.pdf', muestra: 'm1' };
   informeActual.save = async () => informeActual;
-  muestraSel = { _id: 'm1', solicitud: 'sol1', codigoMuestra: 'A1-2026-0001' };
+  muestraSel = {
+    _id: 'm1',
+    solicitud: { _id: 'sol1', codigoPresolicitud: 'PRE-2026-0001', usuario: 'u1' },
+    codigoMuestra: 'A1-2026-0001',
+  };
   const aprobado = await aprobarInforme({ id: 'inf1', usuario: { _id: 'a1' } });
   ok(
     aprobado.estado === 'Aprobado' && String(aprobado.revisadoPor) === 'a1' && aprobado.fechaValidacion,
     'informe: aprobar fija estado, revisor y fecha'
   );
-  ok(notificaciones.length === 0, 'informe: aprobar sin encuesta no cierra (sin notificación de cierre)');
+  ok(
+    notificaciones.length === 1,
+    'informe: aprobar sin encuesta no cierra pero avisa al cliente (App)'
+  );
 
   // ---- 6) Descarga protegida (criterio central) (4) ----
   const ARCHIVO = path.join(CARPETA_INFORMES, 'verificacion-test.pdf');

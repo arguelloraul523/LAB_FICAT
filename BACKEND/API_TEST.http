@@ -765,6 +765,12 @@ Authorization: Bearer {{token}}
 GET {{base}}/pagos/pendientes
 Authorization: Bearer {{token_cliente}}
 
+### 45c. Ver el comprobante de un pago (Admin o dueno) -> 200 stream
+# Devuelve el archivo de GridFS con su Content-Type (image/*, application/pdf).
+# Un Cliente ajeno -> 403; un pago en efectivo (sin archivo) -> 404.
+GET {{base}}/pagos/<id_pago>/comprobante
+Authorization: Bearer {{token_admin}}
+
 ### 46. Aprobar pago -> 200: Solicitud "Pagada" + notificacion con instrucciones (RF-12)
 # Esperado: 200 con data.estado "Pagado", data.verificadoPor, data.fechaRevision,
 # data.historial[1] y solicitud.estado "Pagada". Se crea Notificacion con las instrucciones
@@ -876,6 +882,14 @@ Content-Type: application/json
 # NO contiene nombres, correos ni documento del cliente.
 # ?ancho=58 (default) o 80; otro valor -> 400. Roles: Admin/Recepcionista/Analista.
 GET {{base}}/muestras/<id_muestra>/rotulo?ancho=80
+Authorization: Bearer {{token}}
+
+### 53b. Acta de recepción CAT-ST-MI-F-002 en PDF (RF-17)
+# Esperado 200 con Content-Type application/pdf generado bajo demanda:
+# datos del solicitante, datos de la muestra, observaciones preestablecidas,
+# condiciones del servicio y firmas (quien entrega / quien recibe), fecha de recepción.
+# Solo Administrador. Frontend: botón "Acta de recepción" en Muestras y en el éxito de Recepción.
+GET {{base}}/muestras/<id_muestra>/acta-recepcion
 Authorization: Bearer {{token}}
 
 ### 54. Cambio de etapa válido -> 200 con porcentaje de avance (RF-23)
@@ -1190,6 +1204,16 @@ Content-Type: application/json
 {
   "tipologia": "<id_tipologia>"
 }
+
+### 79. Listado de cotizaciones con referencia y cliente (orden: más reciente primero)
+# Devuelve data[].solicitud.codigoPresolicitud y data[].solicitud.usuario (nombres,
+# apellidos, correo). Filtro opcional ?q= por número de cotización o código PRE.
+GET {{base}}/cotizaciones
+Authorization: Bearer {{token_admin}}
+
+### 79b. Buscar cotizaciones por código
+GET {{base}}/cotizaciones?q=COT-2026
+Authorization: Bearer {{token_admin}}
 
 ### 78. Código ciego ampliado (RF-22/RNF-01): Analista bloqueado en solicitudes/cotizaciones/pagos
 # Con token de ANALISTA, estas rutas deben devolver 403:

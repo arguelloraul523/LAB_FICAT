@@ -28,7 +28,7 @@ defineProps({
 const busqueda = ref('')
 
 // Slots que este componente ya resuelve por su cuenta; el resto se reenvía.
-const slotsPropios = ['default', 'top', 'no-data', 'acciones-tabla']
+const slotsPropios = ['default', 'top', 'no-data', 'acciones-tabla', 'vacio']
 const slots = useSlots()
 const slotsReenviados = computed(() =>
   Object.keys(slots).filter((nombre) => !slotsPropios.includes(nombre))
@@ -76,11 +76,12 @@ const slotsReenviados = computed(() =>
       <slot :name="nombre" v-bind="datosDelSlot || {}" />
     </template>
 
-    <!-- Estado vacío -->
+    <!-- Estado vacío: la vista puede añadir un botón con el slot #vacio -->
     <template #no-data>
       <div class="full-width column flex-center q-py-xl">
         <q-icon name="inbox" size="64px" color="grey-4" class="q-mb-sm" />
-        <span class="text-grey-6">{{ mensajeVacio }}</span>
+        <span class="text-grey-6 q-mb-md">{{ mensajeVacio }}</span>
+        <slot name="vacio" />
       </div>
     </template>
   </q-table>

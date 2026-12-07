@@ -36,6 +36,19 @@ const guardar = (buffer, nombreArchivo = 'archivo') =>
 const abrirLectura = (id) =>
   obtenerBucket().openDownloadStream(new mongoose.Types.ObjectId(String(id)));
 
+// Nombre lógico del archivo guardado (para deducir extensión/MIME al servir).
+const nombreArchivo = async (id) => {
+  try {
+    const docs = await obtenerBucket()
+      .find({ _id: new mongoose.Types.ObjectId(String(id)) })
+      .limit(1)
+      .toArray();
+    return docs[0]?.filename || null;
+  } catch {
+    return null;
+  }
+};
+
 // ¿Existe el archivo en GridFS?
 const existe = async (id) => {
   try {
@@ -67,4 +80,4 @@ const guardarSubida = (campo, prefijo = '') => async (req, res, next) => {
   }
 };
 
-export { guardar, abrirLectura, existe, eliminar, guardarSubida, BUCKET };
+export { guardar, abrirLectura, nombreArchivo, existe, eliminar, guardarSubida, BUCKET };
