@@ -18,18 +18,11 @@
       </template>
       <template #body-cell-acciones="props">
         <q-td :props="props">
-          <q-btn flat dense round color="primary" icon="update" @click="abrirEtapa(props.row)">
-            <q-tooltip>Cambiar etapa</q-tooltip>
-          </q-btn>
-          <q-btn flat dense round color="info" icon="send" @click="abrirObservaciones(props.row)">
-            <q-tooltip>Enviar observaciones al cliente</q-tooltip>
-          </q-btn>
-          <q-btn flat dense round color="secondary" icon="picture_as_pdf" @click="verActa(props.row)">
-            <q-tooltip>Acta de recepción (PDF)</q-tooltip>
-          </q-btn>
-          <q-btn v-if="props.row.estado !== 'Rechazada'" flat dense round color="negative" icon="block" @click="abrirRechazo(props.row)">
-            <q-tooltip>Rechazar muestra</q-tooltip>
-          </q-btn>
+          <q-btn flat dense color="primary" icon="update" label="Etapa" no-caps @click="abrirEtapa(props.row)" />
+          <q-btn flat dense color="negative" icon="send" label="Enviar observaciones" no-caps @click="abrirObservaciones(props.row)" />
+          <q-btn flat dense color="secondary" icon="picture_as_pdf" label="Acta" no-caps @click="verActa(props.row)" />
+          <q-btn v-if="props.row.estado !== 'Rechazada'" flat dense color="warning" icon="block" label="Rechazar" no-caps @click="abrirRechazo(props.row)" />
+          <q-btn flat dense color="secondary" icon="visibility" label="Identidad" no-caps @click="abrirIdentidad(props.row)" />
         </q-td>
       </template>
     </TablaDatos>
@@ -104,6 +97,38 @@
         </q-card-section>
       </q-card>
     </q-dialog>
+    <!-- Diálogo: revelar identidad del cliente (RF-29, reautenticación + motivo auditado) -->
+    <q-dialog v-model="dialogoIdentidad">
+      <q-card style="width: 100%; max-width: 480px">
+        <q-card-section>
+          <div class="text-h6 text-weight-bold">Revelar identidad del cliente</div>
+          <div class="text-caption text-grey-7">Muestra {{ muestraSel?.codigoMuestra }}</div>
+        </q-card-section>
+        <q-card-section>
+          <template v-if="!clienteRevelado">
+            <q-form novalidate @submit="revelarIdentidad" class="q-gutter-md">
+              <q-input v-model="formIdentidad.contrasena" type="password" label="Tu contraseña" outlined dense lazy-rules :rules="[obligatorio('Obligatoria')]" />
+              <q-input v-model="formIdentidad.motivo" label="Motivo de la consulta" outlined dense type="textarea" autogrow lazy-rules :rules="[obligatorio('Obligatorio')]" />
+              <div class="row justify-end q-gutter-sm">
+                <q-btn flat label="Cancelar" color="grey-7" v-close-popup no-caps />
+                <q-btn type="submit" color="primary" label="Revelar" :loading="guardando" no-caps />
+              </div>
+            </q-form>
+          </template>
+          <template v-else>
+            <q-list dense bordered class="rounded-borders">
+              <q-item><q-item-section>Nombre</q-item-section><q-item-section side>{{ clienteRevelado.nombres }} {{ clienteRevelado.apellidos }}</q-item-section></q-item>
+              <q-item><q-item-section>Documento</q-item-section><q-item-section side>{{ clienteRevelado.tipoDocumento }} {{ clienteRevelado.numeroDocumento }}</q-item-section></q-item>
+              <q-item><q-item-section>Correo</q-item-section><q-item-section side>{{ clienteRevelado.correo }}</q-item-section></q-item>
+              <q-item><q-item-section>Teléfono</q-item-section><q-item-section side>{{ clienteRevelado.telefono || '—' }}</q-item-section></q-item>
+            </q-list>
+            <div class="row justify-end q-mt-md">
+              <q-btn flat color="grey-7" label="Cerrar" v-close-popup no-caps />
+            </div>
+          </template>
+        </q-card-section>
+      </q-card>
+    </q-dialog>
   </div>
 </template>
 
@@ -113,6 +138,7 @@ import EncabezadoPagina from '@/components/Encabezados/EncabezadoPagina.vue'
 import TablaDatos from '@/components/Tables/TablaDatos.vue'
 import { get, post, put } from '@/services/api.service'
 import { useNotificar } from '@/composables/useNotificar'
+import { obligatorio } from '@/utils/reglas'
 
 const { notificarOk, notificarError, notificarInfo, validacionFallida } = useNotificar()
 
@@ -122,6 +148,7 @@ const guardando = ref(false)
 const dialogoEtapa = ref(false)
 const dialogoObs = ref(false)
 const dialogoRechazo = ref(false)
+const dialogoIdentidad = ref(false)
 const muestraSel = ref(null)
 const motivos = ref([])
 
@@ -149,6 +176,8 @@ const colorEstado = (estado) => COLOR_ESTADO[estado] || 'grey-6'
 const formEtapa = reactive({ etapaActual: '', justificacion: '' })
 const formObs = reactive({ asunto: '', contenido: '' })
 const formRechazo = reactive({ motivo: null, observaciones: '' })
+const formIdentidad = reactive({ contrasena: '', motivo: '' })
+const clienteRevelado = ref(null)
 
 // Acta de recepción CAT-ST-MI-F-002 en PDF (se abre en otra pestaña).
 async function verActa(row) {
@@ -251,6 +280,29 @@ async function rechazar() {
     await cargar()
   } catch (e) {
     notificarError(e, 'No se pudo rechazar la muestra')
+  } finally {
+    guardando.value = false
+  }
+}
+
+function abrirIdentidad(fila) {
+  muestraSel.value = fila
+  Object.assign(formIdentidad, { contrasena: '', motivo: '' })
+  clienteRevelado.value = null
+  dialogoIdentidad.value = true
+}
+
+async function revelarIdentidad() {
+  guardando.value = true
+  try {
+    const data = await put(`/muestras/${muestraSel.value._id}/datos-cliente`, {
+      contrasena: formIdentidad.contrasena,
+      motivo: formIdentidad.motivo,
+    })
+    clienteRevelado.value = data.data?.cliente || null
+    notificarOk('Identidad revelada; la consulta quedó auditada')
+  } catch (e) {
+    notificarError(e, 'No se pudo revelar la identidad')
   } finally {
     guardando.value = false
   }

@@ -100,6 +100,7 @@ async function exportar(formato) {
   if (!rangoValido()) return
   try {
     await rep.exportar({ desde: desde.value, hasta: hasta.value, formato })
+    notificarOk('Reporte exportado')
   } catch (e) {
     notificarError(e, 'No se pudo exportar el reporte')
   }
@@ -110,11 +111,11 @@ const indicadores = computed(() => {
   const num = (v) => (v === undefined || v === null ? '—' : v)
   const cop = (v) => (v === undefined || v === null ? '—' : formatoCOP(v))
   return [
-    { titulo: 'Muestras recibidas', valor: num(r.muestrasRecibidas) },
+    { titulo: 'Muestras recibidas', valor: num(r.volumenMuestras) },
     { titulo: 'Muestras finalizadas', valor: num(r.muestrasFinalizadas) },
     { titulo: 'Facturado a externos', valor: cop(r.facturadoExternos) },
     { titulo: 'Exonerado SENA', valor: cop(r.exoneradoSena) },
-    { titulo: 'Recaudo', valor: cop(r.recaudo?.total ?? r.recaudo) },
+    { titulo: 'Recaudo', valor: cop(r.recaudo) },
   ]
 })
 

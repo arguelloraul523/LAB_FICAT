@@ -7,11 +7,13 @@ import PDFDocument from 'pdfkit';
 // ============================================================
 
 const FILAS = [
-  ['volumenMuestras', 'Volumen de muestras'],
+  ['volumenMuestras', 'Muestras recibidas'],
+  ['muestrasFinalizadas', 'Muestras finalizadas'],
   ['rechazadas', 'Muestras rechazadas'],
   ['porcentajeRechazadas', '% rechazadas'],
   ['facturadoExternos', 'Total facturado a externos'],
   ['exoneradoSena', 'Monto exonerado SENA'],
+  ['recaudo', 'Recaudo'],
 ];
 
 const aFilas = (resumen) => FILAS.map(([clave, etiqueta]) => ({ metrica: etiqueta, valor: resumen[clave] ?? 0 }));

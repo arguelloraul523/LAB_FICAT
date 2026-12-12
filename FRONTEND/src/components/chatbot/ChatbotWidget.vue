@@ -47,7 +47,6 @@
           <span class="mascot-slot">
             <ChatbotMascot :animacion="animacion" :size="72" :pulso="pulsoAnim" />
           </span>
-          <span class="chat-badge" aria-hidden="true">1</span>
         </button>
       </div>
     </div>

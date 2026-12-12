@@ -28,18 +28,26 @@ const resumenReporte = async ({ desde, hasta } = {}) => {
   const filtroRechazo = rango ? { fechaRechazo: rango } : {};
   const filtroCotizacion = rango ? { fechaEmision: rango } : {};
 
-  const [volumenMuestras, rechazadas, facturado, exonerado] = await Promise.all([
-    Muestra.countDocuments(filtroMuestra),
-    Rechazo.countDocuments(filtroRechazo),
-    Cotizacion.aggregate([
-      { $match: { ...filtroCotizacion, exonerada: false, estado: 'Aceptada' } },
-      { $group: { _id: null, total: { $sum: '$valorTotal' } } },
-    ]),
-    Cotizacion.aggregate([
-      { $match: { ...filtroCotizacion, exonerada: true } },
-      { $group: { _id: null, total: { $sum: '$valorTotal' } } },
-    ]),
-  ]);
+  const filtroRecaudo = rango ? { fechaCarga: rango } : {};
+
+  const [volumenMuestras, finalizadas, rechazadas, facturado, exonerado, recaudo] =
+    await Promise.all([
+      Muestra.countDocuments(filtroMuestra),
+      Muestra.countDocuments({ ...filtroMuestra, etapaActual: 'Finalizada' }),
+      Rechazo.countDocuments(filtroRechazo),
+      Cotizacion.aggregate([
+        { $match: { ...filtroCotizacion, exonerada: false, estado: 'Aceptada' } },
+        { $group: { _id: null, total: { $sum: '$valorTotal' } } },
+      ]),
+      Cotizacion.aggregate([
+        { $match: { ...filtroCotizacion, exonerada: true } },
+        { $group: { _id: null, total: { $sum: '$valorTotal' } } },
+      ]),
+      Pago.aggregate([
+        { $match: { estado: 'Pagado', ...filtroRecaudo } },
+        { $group: { _id: null, total: { $sum: '$valorReportado' }, n: { $sum: 1 } } },
+      ]),
+    ]);
 
   const porcentajeRechazadas = volumenMuestras
     ? Number(((rechazadas / volumenMuestras) * 100).toFixed(2))
@@ -49,10 +57,12 @@ const resumenReporte = async ({ desde, hasta } = {}) => {
     desde: desde || null,
     hasta: hasta || null,
     volumenMuestras,
+    muestrasFinalizadas: finalizadas,
     rechazadas,
     porcentajeRechazadas,
     facturadoExternos: sumar(facturado),
     exoneradoSena: sumar(exonerado),
+    recaudo: sumar(recaudo),
   };
 };
 

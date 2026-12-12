@@ -149,6 +149,7 @@ const GRUPOS = [
       { name: 'pagos', label: 'Mis pagos', icon: 'payments', roles: ['Cliente'] },
       { name: 'informes', label: 'Mis informes', icon: 'description', roles: ['Cliente'] },
       { name: 'muestras', label: 'Mis muestras', icon: 'biotech', roles: ['Cliente'] },
+      { name: 'inconformidades', label: 'PQR', icon: 'feedback', roles: ['Administrador', 'Cliente'] },
     ],
   },
   {

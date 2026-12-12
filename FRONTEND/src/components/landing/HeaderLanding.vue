@@ -122,7 +122,7 @@ function irQuienes() {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 16px;
 }
 
 .nav-links { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.9rem; color: #4b5563; }

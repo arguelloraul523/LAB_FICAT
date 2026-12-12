@@ -283,8 +283,14 @@ function noDisponible(mensaje) {
 }
 
 function pagoPublico() {
-  return noDisponible(
-    'Para ver las cuentas oficiales de recaudo necesitas iniciar sesión: el backend exige un token JWT para consultarlas. Desde este chat no mostraré números de cuenta que no provengan de una sesión autenticada.'
+  // El pago es manual y se hace fuera de la plataforma (RF-07/RF-08): el
+  // visitante no ve los números de cuenta (se muestran solo en sesión), pero
+  // sí se le explica el flujo completo y cómo reportar el comprobante.
+  return base(
+    'pago',
+    'El pago se realiza **fuera de la plataforma**: consignas o transfieres a una de las cuentas oficiales de recaudo del laboratorio y luego **reportas el comprobante** desde "Mis pagos" (iniciando sesión) para que un encargado lo verifique y habilite la recepción de tu muestra.\n\nLas cuentas oficiales solo se muestran dentro de la sesión por seguridad. Para verlas y reportar tu pago, inicia sesión con tu cuenta.',
+    'pago',
+    [{ numero: 5, texto: 'Iniciar sesión', accion: 'login' }, ...MENU]
   );
 }
 
