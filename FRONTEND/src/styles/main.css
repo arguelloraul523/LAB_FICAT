@@ -71,24 +71,27 @@ body {
   color: #fff;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-/* Scroll del contenido del drawer cuando excede viewport */
+/* Único contenedor con scroll del drawer */
+.drawer-contenido-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
 .q-drawer__content.drawer-sena .drawer-contenido {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  overflow-y: auto;
-}
-
-/* Scroll del contenedor principal del drawer */
-.drawer-contenido-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
+  gap: 10px;
+  padding: 14px 12px 12px;
 }
 
 /* Scrollbar fina */
@@ -177,4 +180,104 @@ body {
   body {
     background: #fff !important;
   }
+}
+
+/* ============================================================
+   Lenguaje visual del área cliente ("ficha de laboratorio").
+   Superficies planas, borde fino y una sola jerarquía tipográfica.
+   ============================================================ */
+:root {
+  --ui-ink: #0b2238;
+  --ui-ink-soft: #5b6b7a;
+  --ui-line: #e3e9ef;
+  --ui-surface: #ffffff;
+  --ui-surface-soft: #f7f9fb;
+  --ui-green: #2f8f00;
+  --ui-green-soft: #eef7e7;
+  --ui-amber: #b45309;
+  --ui-amber-soft: #fdf3e3;
+  --ui-red: #b42318;
+  --ui-red-soft: #fdecea;
+  --ui-radius: 8px;
+}
+
+.ui-pagina { display: flex; flex-direction: column; gap: 22px; }
+
+.ui-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--ui-line);
+}
+.ui-titulo { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 700; color: var(--ui-ink); }
+.ui-subtitulo { margin: 4px 0 0; font-size: 13px; color: var(--ui-ink-soft); }
+
+.ui-micro {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ui-ink-soft);
+}
+
+.ui-panel {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  overflow: hidden;
+}
+
+.ui-fila {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--ui-line);
+}
+.ui-fila:last-child { border-bottom: 0; }
+.ui-fila--accion {
+  width: 100%;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.ui-fila--accion:hover { background: var(--ui-surface-soft); }
+.ui-fila--accion:focus-visible { outline: 2px solid var(--ui-green); outline-offset: -2px; }
+
+.ui-dato-fuerte { display: block; font-size: 13.5px; font-weight: 600; color: var(--ui-ink); }
+.ui-dato-suave { display: block; font-size: 12px; color: var(--ui-ink-soft); }
+
+.ui-vacio { padding: 28px 16px; text-align: center; font-size: 13px; color: var(--ui-ink-soft); }
+
+/* Etiqueta pequeña neutra */
+.ui-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--ui-surface-soft);
+  border: 1px solid var(--ui-line);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ui-ink-soft);
+  white-space: nowrap;
+}
+
+/* Nota explicativa breve */
+.ui-nota {
+  padding: 10px 14px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-soft);
+  font-size: 12.5px;
+  color: var(--ui-ink-soft);
 }

@@ -68,7 +68,7 @@
     </q-header>
 
     <!-- ===== Menú lateral (navy, mockup) ===== -->
-    <q-drawer v-model="drawer" show-if-above :width="260" :breakpoint="1023" class="drawer-sena text-white">
+    <q-drawer v-model="drawer" show-if-above :width="268" :breakpoint="1023" class="drawer-sena text-white">
       <div class="drawer-contenido-scroll">
         <div class="drawer-contenido">
           <nav aria-label="Navegación principal" class="nav-principal">
@@ -90,13 +90,13 @@
           </nav>
 
           <div class="tarjeta-usuario">
-            <div class="row items-center no-wrap q-gutter-x-sm tarjeta-fila">
-              <div class="avatar">{{ iniciales }}</div>
-              <div class="column tarjeta-datos">
-                <span class="usuario-nombre" :title="auth.nombres || 'Usuario'">{{ auth.nombres || 'Usuario' }}</span>
-                <span class="usuario-rol" :title="auth.rol === 'Administrador' ? 'Personal del laboratorio' : auth.rol">{{ auth.rol === 'Administrador' ? 'Personal del laboratorio' : auth.rol }}</span>
-              </div>
-            </div>
+            <a class="apoyo" href="mailto:labficat@sena.edu.co">
+              <q-icon name="support_agent" size="18px" />
+              <span class="column">
+                <span class="apoyo__titulo">Soporte LABFICAT</span>
+                <span class="apoyo__correo">labficat@sena.edu.co</span>
+              </span>
+            </a>
             <q-btn flat no-caps dense align="left" icon="logout" label="Cerrar sesión" class="btn-salir" @click="salir" />
           </div>
         </div>
@@ -317,15 +317,13 @@ onMounted(cargarNotificaciones)
   flex-shrink: 0;
 }
 .topbar-user__txt { line-height: 1.15; }
-.topbar-user__nombre { font-size: 12px; font-weight: 800; color: #0b2238; max-width: 150px; }
+.topbar-user__nombre { display: inline-block; font-size: 12px; font-weight: 800; color: #0b2238; max-width: 150px; }
 .topbar-user__rol { font-size: 10px; color: #64748b; font-weight: 500; }
 
 /* ---------- Drawer navy (el fondo vive en styles/main.css porque Quasar
    aplica la clase al `.q-drawer__content`, fuera del scope de Vue) ---------- */
   .nav-principal {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    min-height: 0;
+    flex: 0 0 auto;
     padding: 0;
   }
   .grupo-titulo {
@@ -334,18 +332,18 @@ onMounted(cargarNotificaciones)
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #8ba0b2;
-    padding: 14px 10px 6px;
-    margin-top: 6px;
+    padding: 16px 10px 6px;
+    margin-top: 8px;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
   }
   .grupo-titulo:first-child { border-top: 0; margin-top: 0; padding-top: 4px; }
   .nav-item {
     position: relative;
-    min-height: 40px;
+    min-height: 46px;
     border-radius: 8px;
     margin-bottom: 2px;
     color: #c3d0da;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 500;
     transition: background 0.15s ease, color 0.15s ease;
   }
@@ -370,50 +368,38 @@ onMounted(cargarNotificaciones)
   }
 
 .tarjeta-usuario {
+  margin-top: auto;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 14px 8px 0;
+  padding: 12px 4px 2px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  /* Un nombre largo no debe empujar la tarjeta ni el botón de salir. */
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
 }
-.tarjeta-fila { min-width: 0; max-width: 100%; }
-.tarjeta-datos { min-width: 0; flex: 1 1 auto; }
-.avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  font-weight: 700;
-  font-size: 11px;
+.apoyo {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  gap: 10px;
+  padding: 10px 10px;
+  border-radius: 10px;
+  color: #c3d0da;
+  text-decoration: none;
+  transition: background 0.15s ease;
 }
-.usuario-nombre {
-  color: #fff;
-  font-weight: 600;
+.apoyo:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+.apoyo__titulo { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+.apoyo__correo { font-size: 11px; color: #8ba0b2; }
+.btn-salir {
+  color: #ff6b6b;
+  min-height: 38px;
   font-size: 12.5px;
   max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  padding-left: 10px;
+  border-radius: 10px;
+  justify-content: flex-start;
 }
-.usuario-rol {
-  color: #94a3b8;
-  font-size: 11px;
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.btn-salir { color: #94a3b8; min-height: 30px; font-size: 12px; max-width: 100%; padding-left: 0; }
-.btn-salir:hover { color: #fff; }
+.btn-salir:hover { color: #fff; background: rgba(239, 68, 68, 0.9); }
 
 /* ---------- Contenido ---------- */
 .pagina { background: transparent; }

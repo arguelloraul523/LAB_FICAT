@@ -2,9 +2,12 @@
   <div>
     <!-- Encabezado con la paleta del laboratorio -->
     <div class="hero-panel q-mb-md">
-      <div class="row items-center justify-between">
+      <div class="hero-burbujas" aria-hidden="true">
+        <span v-for="(b, i) in BURBUJAS" :key="i" :style="estiloBurbuja(b)" />
+      </div>
+      <div class="row items-center justify-between hero-contenido">
         <div>
-          <div class="text-h5 text-weight-bold text-white">Hola, {{ auth.nombres || 'bienvenido' }} 👋</div>
+          <div class="text-h5 text-weight-bold text-white">Hola, {{ auth.nombres || 'bienvenido' }}</div>
           <div class="text-subtitle2 q-mt-xs" style="color: rgba(255, 255, 255, 0.85)">
             Rol activo: <span class="text-weight-bold">{{ auth.rol }}</span>
             <span v-if="auth.rol === 'Cliente'" class="q-ml-sm">
@@ -36,23 +39,26 @@
         :key="paso.name"
         flat
         bordered
-        class="card-suave paso cursor-pointer"
-        :class="{ 'paso-listo': paso.total === 0 }"
-        @click="$router.push({ name: paso.name })"
+        class="card-suave paso"
+        :class="[`paso-${paso.estado}`, { 'paso-clic': paso.estado !== 'pendiente' }]"
+        @click="irPaso(paso)"
       >
         <q-card-section class="row items-center no-wrap q-py-sm">
-          <div class="numero" :class="{ 'numero-ok': paso.total === 0 }">
-            <q-icon v-if="paso.total === 0" name="check" size="18px" />
+          <div class="numero" :class="{ 'numero-ok': paso.estado === 'hecho', 'numero-pendiente': paso.estado === 'pendiente' }">
+            <q-icon v-if="paso.estado === 'hecho'" name="check" size="18px" />
             <span v-else>{{ i + 1 }}</span>
           </div>
           <div class="col q-ml-sm">
             <div class="text-weight-medium">{{ paso.label }}</div>
-            <div class="text-caption text-grey-7">{{ paso.total === 0 ? 'Al día' : paso.hint }}</div>
+            <div class="text-caption text-grey-7">{{ textoPaso(paso) }}</div>
           </div>
-          <q-badge v-if="paso.total > 0" color="primary" text-color="white" class="q-mr-sm">
+          <q-badge v-if="paso.estado === 'ahora' && paso.total > 0" color="primary" text-color="white" class="q-mr-sm">
             {{ paso.total }}
           </q-badge>
-          <q-icon name="chevron_right" color="grey-5" />
+          <q-icon v-if="paso.estado !== 'pendiente'" name="chevron_right" color="grey-5" />
+          <q-icon v-else name="lock" size="16px" color="grey-5">
+            <q-tooltip>Se activa al completar la etapa anterior</q-tooltip>
+          </q-icon>
         </q-card-section>
       </q-card>
     </div>
@@ -76,10 +82,13 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { get } from '@/services/api.service'
 import { useAuthStore } from '@/store/auth'
 import { useNotificar } from '@/composables/useNotificar'
+import { BURBUJAS, estiloBurbuja } from '@/utils/burbujas'
 
+const router = useRouter()
 const auth = useAuthStore()
 const { notificarError } = useNotificar()
 
@@ -109,25 +118,42 @@ const acciones = computed(() => ACCIONES[auth.rol] || [])
 
 const lista = (res) => (res.status === 'fulfilled' ? res.value?.data || [] : [])
 
+// Estado de cada paso: con pendientes -> "ahora"; sin pendientes pero ya
+// alcanzado -> "hecho"; nunca alcanzado -> "pendiente" (sin navegación).
+const estadoPaso = (total, alcanzada) => (total > 0 ? 'ahora' : alcanzada ? 'hecho' : 'pendiente')
+
+function textoPaso(paso) {
+  if (paso.estado === 'pendiente') return 'Se activa al completar la etapa anterior'
+  if (paso.estado === 'ahora') return paso.hint
+  return paso.vacio || 'Completado'
+}
+
 const pasos = computed(() => {
   const c = conteos.value
   if (auth.rol === 'Administrador') {
+    const admin = (total) => ({ total, estado: total > 0 ? 'ahora' : 'hecho', vacio: 'Sin pendientes' })
     return [
-      { name: 'cotizaciones', label: 'Cotiza las solicitudes nuevas', hint: 'solicitudes en pre-solicitud', total: c.cotizar || 0 },
-      { name: 'dashboard', label: 'Verifica los pagos reportados', hint: 'pagos pendientes de verificación', total: c.pagos || 0 },
-      { name: 'recepcion', label: 'Recibe las muestras pagadas', hint: 'muestras activas en el laboratorio', total: c.muestras || 0 },
-      { name: 'informes-admin', label: 'Sube y aprueba los informes', hint: 'informes en revisión', total: c.informes || 0 },
+      { name: 'cotizaciones', label: 'Cotiza las solicitudes nuevas', hint: 'solicitudes en pre-solicitud', ...admin(c.cotizar || 0) },
+      { name: 'dashboard', label: 'Verifica los pagos reportados', hint: 'pagos pendientes de verificación', ...admin(c.pagos || 0) },
+      { name: 'recepcion', label: 'Recibe las muestras pagadas', hint: 'muestras activas en el laboratorio', ...admin(c.muestras || 0) },
+      { name: 'informes-admin', label: 'Sube y aprueba los informes', hint: 'informes en revisión', ...admin(c.informes || 0) },
     ]
   }
 
+  const paso = (name, label, hint, total, alcanzada) => ({ name, label, hint, total, estado: estadoPaso(total, alcanzada) })
   return [
-    { name: 'solicitudes', label: 'Crea tu pre-solicitud', hint: 'solicitudes en borrador', total: c.presolicitud || 0 },
-    { name: 'cotizaciones', label: 'Acepta y firma tu cotización', hint: 'cotizaciones por aceptar', total: c.cotizadas || 0 },
-    { name: 'pagos', label: 'Reporta el pago', hint: 'solicitudes pendientes de pago', total: c.porPagar || 0 },
-    { name: 'muestras', label: 'Sigue tus muestras', hint: 'muestras en proceso', total: c.muestras || 0 },
-    { name: 'informes', label: 'Encuesta y descarga tu informe', hint: 'informes listos para ti', total: c.informes || 0 },
+    paso('solicitudes', 'Crea tu pre-solicitud', 'solicitudes en borrador', c.presolicitud || 0, !!c.tieneSolicitud),
+    paso('cotizaciones', 'Acepta y firma tu cotización', 'cotizaciones por aceptar', c.cotizadas || 0, !!c.tieneCotizacion),
+    paso('pagos', 'Reporta el pago', 'solicitudes pendientes de pago', c.porPagar || 0, !!c.tienePago),
+    paso('muestras', 'Sigue tus muestras', 'muestras en proceso', c.muestras || 0, !!c.tieneMuestra),
+    paso('informes', 'Encuesta y descarga tu informe', 'informes listos para ti', c.informes || 0, !!c.tieneInforme),
   ]
 })
+
+function irPaso(paso) {
+  if (paso.estado === 'pendiente') return
+  router.push({ name: paso.name })
+}
 
 async function cargar() {
   cargando.value = true
@@ -148,18 +174,31 @@ async function cargar() {
         informes: lista(inf).filter((i) => i.estado === 'En revisión').length,
       }
     } else {
-      const [sol, mues, inf] = await Promise.allSettled([
+      const [sol, mues, inf, enc] = await Promise.allSettled([
         get('/solicitudes'),
         get('/muestras'),
         get('/informes'),
+        get('/encuestas'),
       ])
       const solicitudes = lista(sol)
+      const muestras = lista(mues)
+      const aprobados = lista(inf).filter((i) => i.estado === 'Aprobado')
+      const encuestadas = new Set(
+        lista(enc).map((e) => String(e.solicitud?._id || e.solicitud))
+      )
       conteos.value = {
         presolicitud: solicitudes.filter((s) => s.estado === 'Pre-solicitud').length,
         cotizadas: solicitudes.filter((s) => s.estado === 'Cotizada').length,
         porPagar: solicitudes.filter((s) => s.estado === 'Pendiente de pago').length,
-        muestras: lista(mues).filter((m) => !['Finalizada', 'Cancelada'].includes(m.etapaActual)).length,
-        informes: lista(inf).filter((i) => i.estado === 'Aprobado').length,
+        muestras: muestras.filter(
+          (m) => !['Finalizada', 'Cancelada'].includes(m.etapaActual) && m.estado !== 'Rechazada'
+        ).length,
+        informes: aprobados.length,
+        tieneSolicitud: solicitudes.length > 0,
+        tieneCotizacion: solicitudes.some((s) => s.estado !== 'Pre-solicitud'),
+        tienePago: solicitudes.some((s) => ['Pagada', 'En proceso', 'Finalizada'].includes(s.estado)),
+        tieneMuestra: muestras.length > 0,
+        tieneInforme: aprobados.length > 0 || encuestadas.size > 0,
       }
     }
   } catch (e) {
@@ -179,6 +218,8 @@ onMounted(cargar)
 
 <style scoped>
 .hero-panel {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(135deg, #39a900 0%, #2d8700 45%, #00324d 100%);
   border-radius: 16px;
   padding: 24px;
@@ -209,13 +250,17 @@ onMounted(cargar)
 }
 .paso {
   border-radius: 12px;
-  transition: transform 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
-.paso:hover {
+.paso-clic { cursor: pointer; }
+.paso-clic:hover {
   transform: translateX(3px);
 }
-.paso-listo {
-  opacity: 0.65;
+.paso-ahora { border-left: 3px solid #39a900; }
+.paso-pendiente { opacity: 0.55; }
+.numero-pendiente {
+  background: #e3e9ef;
+  color: #64748b;
 }
 .numero {
   width: 30px;
@@ -231,5 +276,36 @@ onMounted(cargar)
 }
 .numero-ok {
   background: #39a900;
+}
+
+/* Burbujas tipo gaseosa del encabezado */
+.hero-contenido { position: relative; z-index: 1; }
+.hero-burbujas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.hero-burbujas span {
+  position: absolute;
+  bottom: -14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: radial-gradient(circle at 32% 32%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.06) 72%);
+  opacity: 0;
+  animation: burbuja var(--dur, 9s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+}
+@keyframes burbuja {
+  0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+  12% { opacity: var(--op, 0.5); }
+  50% { transform: translate3d(var(--drift, 10px), -92px, 0) scale(1); }
+  100% { transform: translate3d(calc(var(--drift, 10px) * -1), -185px, 0) scale(1.05); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-burbujas { display: none; }
 }
 </style>

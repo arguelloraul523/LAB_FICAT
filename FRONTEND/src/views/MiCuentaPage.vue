@@ -264,22 +264,6 @@ onMounted(async () => {
                 />
                 <CampoPerfil v-if="user.razonSocial || parametros.nit" etiqueta="Razón social / NIT" :valor="[user.razonSocial, parametros.nit].filter(Boolean).join(' · ')" icono="business" ancho />
               </div>
-
-              <div class="banner-imparcialidad">
-                <div class="banner-imparcialidad__info">
-                  <span class="banner-imparcialidad__icono"><q-icon name="encrypted" size="20px" /></span>
-                  <div>
-                    <div class="banner-imparcialidad__titulo">
-                      Garantía de imparcialidad
-                      <span class="chip-ciego">CÓDIGO CIEGO</span>
-                    </div>
-                    <p class="banner-imparcialidad__texto">
-                      Los ensayos se procesan con código ciego: el área técnica no recibe tus datos personales.
-                    </p>
-                  </div>
-                </div>
-                <span class="banner-imparcialidad__estado">AUDITORÍA VIGENTE</span>
-              </div>
             </section>
           </div>
 
@@ -579,71 +563,6 @@ onMounted(async () => {
 }
 @media (max-width: 599px) {
   .grid-campos { grid-template-columns: 1fr; }
-}
-
-/* ---------- Banner imparcialidad ---------- */
-.banner-imparcialidad {
-  margin-top: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: #0b2238;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-.banner-imparcialidad__info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.banner-imparcialidad__icono {
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(16, 185, 129, 0.2);
-  color: #6ee7b7;
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  flex-shrink: 0;
-}
-.banner-imparcialidad__titulo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-}
-.chip-ciego {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #39a900;
-  color: #fff;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  font-weight: 700;
-}
-.banner-imparcialidad__texto {
-  margin: 2px 0 0;
-  font-size: 11.5px;
-  color: #cbd5e1;
-}
-.banner-imparcialidad__estado {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #6ee7b7;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  font-weight: 700;
-  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 /* ---------- Banner institucional ---------- */

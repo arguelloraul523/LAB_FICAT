@@ -5,6 +5,8 @@
  * badges de estado y botones de acción (mockup glass minimal).
  * No conoce rutas ni API: todo entra por props y las acciones se emiten.
  */
+import { BURBUJAS, estiloBurbuja } from '@/utils/burbujas'
+
 defineProps({
   iniciales: { type: String, default: 'U' },
   nombre: { type: String, required: true },
@@ -21,6 +23,9 @@ const emit = defineEmits(['imprimir', 'validar'])
 
 <template>
   <section class="hero-perfil glass-dark-hero">
+    <div class="hero-burbujas" aria-hidden="true">
+      <span v-for="(b, i) in BURBUJAS" :key="i" :style="estiloBurbuja(b)" />
+    </div>
     <div class="hero-glow hero-glow--verde" aria-hidden="true" />
     <div class="hero-glow hero-glow--azul" aria-hidden="true" />
     <q-icon name="biotech" class="hero-watermark" aria-hidden="true" />
@@ -85,6 +90,33 @@ const emit = defineEmits(['imprimir', 'validar'])
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: var(--shadow-floating, 0 20px 45px -15px rgba(11, 34, 56, 0.25));
+}
+
+/* Burbujas tipo gaseosa del encabezado */
+.hero-burbujas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.hero-burbujas span {
+  position: absolute;
+  bottom: -14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: radial-gradient(circle at 32% 32%, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.06) 72%);
+  opacity: 0;
+  animation: burbuja var(--dur, 9s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+}
+@keyframes burbuja {
+  0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+  12% { opacity: var(--op, 0.5); }
+  50% { transform: translate3d(var(--drift, 10px), -92px, 0) scale(1); }
+  100% { transform: translate3d(calc(var(--drift, 10px) * -1), -220px, 0) scale(1.05); opacity: 0; }
 }
 
 .hero-glow {
@@ -311,5 +343,9 @@ const emit = defineEmits(['imprimir', 'validar'])
 }
 @media print {
   .hero-acciones { display: none !important; }
+  .hero-burbujas { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-burbujas { display: none; }
 }
 </style>
