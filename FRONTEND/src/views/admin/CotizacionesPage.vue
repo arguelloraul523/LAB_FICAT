@@ -183,6 +183,8 @@ const filasVisibles = computed(() => {
       }
     })
     .filter((c) => !t || `${c.numeroCotizacion} ${c.presolicitud} ${c.cliente}`.toLowerCase().includes(t))
+    // La cotización más reciente primero (queda de primeras tras generarla).
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
 })
 
 const form = reactive({ nombreFirmante: '', documentoFirmante: '', firmaImagen: '', aceptaTerminos: false })
@@ -251,8 +253,10 @@ async function abrirNueva() {
   if (!solicitudes.value.length) {
     try {
       const data = await get('/solicitudes')
-      // Solo se cotizan solicitudes en estado inicial (Pre-solicitud).
-      solicitudes.value = (data.data || []).filter((s) => s.estado === 'Pre-solicitud')
+      // Solo se cotizan solicitudes en estado inicial (Pre-solicitud), la más reciente primero.
+      solicitudes.value = (data.data || [])
+        .filter((s) => s.estado === 'Pre-solicitud')
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     } catch (e) {
       notificarError(e, 'No se pudieron cargar las solicitudes')
     }

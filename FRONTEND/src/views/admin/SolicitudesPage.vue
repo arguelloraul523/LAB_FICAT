@@ -100,11 +100,14 @@ async function cargar() {
   cargando.value = true
   try {
     const data = await get('/solicitudes')
-    filas.value = (data.data || []).map((s) => {
-      const u = s.usuario || {}
-      const nombre = `${u.nombres || ''} ${u.apellidos || ''}`.trim()
-      return { ...s, cliente: nombre || u.correo || '—' }
-    })
+    filas.value = (data.data || [])
+      .map((s) => {
+        const u = s.usuario || {}
+        const nombre = `${u.nombres || ''} ${u.apellidos || ''}`.trim()
+        return { ...s, cliente: nombre || u.correo || '—' }
+      })
+      // La pre-solicitud más reciente primero (el backend no ordena esta lista).
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
   } catch (e) {
     notificarError(e, 'No se pudieron cargar las solicitudes')
   } finally {
