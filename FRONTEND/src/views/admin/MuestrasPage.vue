@@ -18,11 +18,21 @@
       </template>
       <template #body-cell-acciones="props">
         <q-td :props="props">
-          <q-btn flat dense color="primary" icon="update" label="Etapa" no-caps @click="abrirEtapa(props.row)" />
-          <q-btn flat dense color="negative" icon="send" label="Enviar observaciones" no-caps @click="abrirObservaciones(props.row)" />
-          <q-btn flat dense color="secondary" icon="picture_as_pdf" label="Acta" no-caps @click="verActa(props.row)" />
-          <q-btn v-if="props.row.estado !== 'Rechazada'" flat dense color="warning" icon="block" label="Rechazar" no-caps @click="abrirRechazo(props.row)" />
-          <q-btn flat dense color="secondary" icon="visibility" label="Identidad" no-caps @click="abrirIdentidad(props.row)" />
+          <q-btn flat dense round color="primary" icon="update" @click="abrirEtapa(props.row)">
+            <q-tooltip>Cambiar etapa</q-tooltip>
+          </q-btn>
+          <q-btn flat dense round color="info" icon="send" @click="abrirObservaciones(props.row)">
+            <q-tooltip>Enviar observaciones al cliente</q-tooltip>
+          </q-btn>
+          <q-btn flat dense round color="secondary" icon="picture_as_pdf" @click="verActa(props.row)">
+            <q-tooltip>Acta de recepción (PDF)</q-tooltip>
+          </q-btn>
+          <q-btn v-if="props.row.estado !== 'Rechazada'" flat dense round color="negative" icon="block" @click="abrirRechazo(props.row)">
+            <q-tooltip>Rechazar muestra</q-tooltip>
+          </q-btn>
+          <q-btn flat dense round color="secondary" icon="visibility" @click="abrirIdentidad(props.row)">
+            <q-tooltip>Ver identidad del cliente</q-tooltip>
+          </q-btn>
         </q-td>
       </template>
     </TablaDatos>

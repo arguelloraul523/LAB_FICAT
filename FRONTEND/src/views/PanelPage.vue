@@ -105,7 +105,7 @@ const ACCIONES = {
     { name: 'informes', label: 'Mis informes', icon: 'description', desc: 'Encuesta y descarga de resultados' },
   ],
   Administrador: [
-    { name: 'cotizaciones', label: 'Cotizaciones', icon: 'request_quote', desc: 'Cotiza las solicitudes nuevas' },
+    { name: 'cotizaciones-admin', label: 'Cotizaciones', icon: 'request_quote', desc: 'Cotiza las solicitudes nuevas' },
     { name: 'dashboard', label: 'Dashboard', icon: 'dashboard', desc: 'Panorama y pagos por verificar' },
     { name: 'recepcion', label: 'Recepción', icon: 'inbox', desc: 'Busca y recibe muestras' },
     { name: 'muestras-admin', label: 'Muestras (gestión)', icon: 'assessment', desc: 'Cambia etapas y rechaza' },
@@ -133,7 +133,7 @@ const pasos = computed(() => {
   if (auth.rol === 'Administrador') {
     const admin = (total) => ({ total, estado: total > 0 ? 'ahora' : 'hecho', vacio: 'Sin pendientes' })
     return [
-      { name: 'cotizaciones', label: 'Cotiza las solicitudes nuevas', hint: 'solicitudes en pre-solicitud', ...admin(c.cotizar || 0) },
+      { name: 'cotizaciones-admin', label: 'Cotiza las solicitudes nuevas', hint: 'solicitudes en pre-solicitud', ...admin(c.cotizar || 0) },
       { name: 'dashboard', label: 'Verifica los pagos reportados', hint: 'pagos pendientes de verificación', ...admin(c.pagos || 0) },
       { name: 'recepcion', label: 'Recibe las muestras pagadas', hint: 'muestras activas en el laboratorio', ...admin(c.muestras || 0) },
       { name: 'informes-admin', label: 'Sube y aprueba los informes', hint: 'informes en revisión', ...admin(c.informes || 0) },

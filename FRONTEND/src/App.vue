@@ -26,6 +26,6 @@ const auth = useAuthStore()
 const mostrarChatbot = computed(() => {
   if (route.name === 'inicio') return true
   const requiereAuth = route.matched.some((r) => r.meta?.requiereAuth)
-  return requiereAuth && auth.isAuthenticated
+  return requiereAuth && auth.isAuthenticated && auth.rol === 'Cliente'
 })
 </script>

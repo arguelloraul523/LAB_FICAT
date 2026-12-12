@@ -31,8 +31,10 @@ const routes = [
     meta: { requiereAuth: true },
     children: [
       { path: '', name: 'panel', component: () => import('@/views/PanelPage.vue'), meta: { titulo: 'Panel' } },
-      { path: 'solicitudes', name: 'solicitudes', component: () => import('@/views/cliente/SolicitudesPage.vue'), meta: { roles: ['Administrador', 'Cliente'], titulo: 'Solicitudes' } },
-      { path: 'cotizaciones', name: 'cotizaciones', component: () => import('@/views/cliente/CotizacionesPage.vue'), meta: { roles: ['Administrador', 'Cliente'], titulo: 'Cotizaciones' } },
+      { path: 'solicitudes', name: 'solicitudes', component: () => import('@/views/cliente/SolicitudesPage.vue'), meta: { roles: ['Cliente'], titulo: 'Solicitudes' } },
+      { path: 'solicitudes-admin', name: 'solicitudes-admin', component: () => import('@/views/admin/SolicitudesPage.vue'), meta: { roles: ['Administrador'], titulo: 'Solicitudes' } },
+      { path: 'cotizaciones', name: 'cotizaciones', component: () => import('@/views/cliente/CotizacionesPage.vue'), meta: { roles: ['Cliente'], titulo: 'Cotizaciones' } },
+      { path: 'cotizaciones-admin', name: 'cotizaciones-admin', component: () => import('@/views/admin/CotizacionesPage.vue'), meta: { roles: ['Administrador'], titulo: 'Cotizaciones' } },
       { path: 'pagos', name: 'pagos', component: () => import('@/views/cliente/MisPagosPage.vue'), meta: { roles: ['Cliente'], titulo: 'Mis pagos' } },
       { path: 'informes', name: 'informes', component: () => import('@/views/cliente/MisInformesPage.vue'), meta: { roles: ['Cliente'], titulo: 'Mis informes' } },
       { path: 'muestras', name: 'muestras', component: () => import('@/views/cliente/MisMuestrasPage.vue'), meta: { roles: ['Cliente'], titulo: 'Mis muestras' } },
