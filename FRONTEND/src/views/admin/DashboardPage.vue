@@ -1,17 +1,22 @@
 <template>
   <div>
     <!-- Encabezado -->
-    <div class="row items-start q-col-gutter-md q-mb-lg">
-      <div class="col-12 col-md">
-        <div class="text-caption text-grey-7">{{ fechaLarga() }}</div>
-        <h1 class="titulo">{{ saludo() }}, {{ auth.user?.nombres || 'Jefe' }}</h1>
-        <div class="text-grey-7">Resumen operativo del laboratorio.</div>
+    <section class="hero-panel q-mb-lg">
+      <div class="hero-burbujas" aria-hidden="true">
+        <span v-for="(b, i) in BURBUJAS" :key="i" :style="estiloBurbuja(b)" />
       </div>
-      <div class="col-12 col-md-auto row q-gutter-sm">
-        <q-btn outline color="secondary" no-caps icon="refresh" label="Actualizar" :loading="dash.cargando" @click="recargar" />
-        <q-btn color="primary" no-caps unelevated icon="bar_chart" label="Ver reportes" :to="{ name: 'reportes' }" v-if="auth.rol === 'Administrador'" />
+      <div class="hero-contenido row items-center justify-between q-col-gutter-md">
+        <div class="col-12 col-md">
+          <div class="hero-fecha">{{ fechaLarga() }}</div>
+          <h1 class="titulo">{{ saludo() }}, {{ auth.user?.nombres || 'Jefe' }}</h1>
+          <div class="hero-sub">Resumen operativo del laboratorio.</div>
+        </div>
+        <div class="col-12 col-md-auto row q-gutter-sm">
+          <q-btn outline color="white" no-caps icon="refresh" label="Actualizar" :loading="dash.cargando" @click="recargar" />
+          <q-btn color="primary" no-caps unelevated icon="bar_chart" label="Ver reportes" :to="{ name: 'reportes' }" v-if="auth.rol === 'Administrador'" />
+        </div>
       </div>
-    </div>
+    </section>
 
     <!-- Alerta de retrasos -->
     <q-banner v-if="totalRetrasadas" rounded class="banner-alerta q-mb-lg">
@@ -193,6 +198,7 @@ import { usePagosStore } from '@/store/pagos'
 import { useHistorialStore } from '@/store/historial'
 import { get } from '@/services/api.service'
 import { formatoCOP, fechaLarga, saludo, horaCorta } from '@/utils/formato'
+import { BURBUJAS, estiloBurbuja } from '@/utils/burbujas'
 import { useNotificar } from '@/composables/useNotificar'
 import { useConfirmar } from '@/composables/useConfirmar'
 
@@ -313,7 +319,48 @@ onBeforeUnmount(() => turnos.detener())
 </script>
 
 <style scoped>
-.titulo { font-size: 30px; font-weight: 800; color: #00324d; margin: 2px 0 4px; line-height: 1.15; }
+.hero-panel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #00324d 0%, #002536 100%);
+  border-radius: 20px;
+  padding: 24px 26px;
+}
+.hero-contenido { position: relative; z-index: 1; }
+.hero-fecha { color: #9db2c0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.hero-sub { color: rgba(255, 255, 255, 0.72); }
+.hero-burbujas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.hero-burbujas span {
+  position: absolute;
+  bottom: -14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: radial-gradient(circle at 32% 32%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.06) 72%);
+  opacity: 0;
+  animation: burbuja var(--dur, 9s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+}
+@keyframes burbuja {
+  0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+  12% { opacity: var(--op, 0.5); }
+  50% { transform: translate3d(var(--drift, 10px), -92px, 0) scale(1); }
+  100% { transform: translate3d(calc(var(--drift, 10px) * -1), -185px, 0) scale(1.05); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-burbujas { display: none; }
+}
+@media print {
+  .hero-burbujas { display: none; }
+}
+.titulo { font-size: 30px; font-weight: 800; color: #fff; margin: 2px 0 4px; line-height: 1.15; }
 .banner-alerta { background: #fff4de; color: #7a4b00; border: 1px solid #f5d28a; }
 
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); background: #00324d; border-radius: 20px; overflow: hidden; }
